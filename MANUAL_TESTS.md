@@ -78,5 +78,9 @@ PowerShell: `(Get-Item C:\VMTest\old.txt).LastWriteTime = (Get-Date).AddDays(-90
     installing is refused while it runs.
 19. **In-app update (portable)**: same from `VaultMove-Portable-1.1.0.exe` on a USB stick. The new exe appears
     next to it, starts, and the old exe is removed. `VaultMove-Data` is kept.
+19b. **Automatic update check (1.2.0+)**: Settings → tick *Check for updates automatically* → Save, with an older
+    version installed and a newer release published. A tray notification appears; clicking it (or the window
+    banner's *Update* button) opens Check for Updates. Nothing is downloaded until Download and Install. Untick
+    it: no more requests (check with Resource Monitor → Network, or the log line "automatic update check").
 20. **This PC card**: the Back Up page shows the drive(s) of your folders with free space; fill a drive above 90 %
     and the text turns orange ("almost full").

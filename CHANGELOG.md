@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+* **New version notice (opt-in).** New setting *Check for updates automatically* in Settings, **off by default**.
+  When it's on, VaultMove asks GitHub for the latest release at most once a day. If there's a newer version you get
+  a tray notification and a banner in the window with an **Update** button, which opens Check for Updates. Nothing
+  is downloaded or installed until you click *Download and Install*. With the setting off, VaultMove still only goes
+  online when you click Check for Updates.
+* **Website and user guide:** a download page (`website/`) and a short user guide (`docs/user-guide.md`).
+
 ## 1.1.2
 
 * **Display scaling:** after the screen turned off and back on, the window could come back drawn too small (at

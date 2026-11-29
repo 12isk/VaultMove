@@ -89,6 +89,10 @@ class Config:
     last_scanned: int = 0
     last_vault_seen_at: Optional[float] = None
     last_missing_notice_at: Optional[float] = None
+    # Opt-in: look for a newer release at most once a day (api.github.com only, never downloads by itself).
+    auto_update_check: bool = False
+    last_update_check_at: Optional[float] = None
+    update_notified_version: str = ""
 
     # ------------------------------------------------------------------ helpers
 

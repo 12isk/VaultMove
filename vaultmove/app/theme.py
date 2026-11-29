@@ -58,6 +58,7 @@ QWidget#TopBar { background: $bar; border-bottom: 1px solid $edge; }
 QFrame#Card { background: $card; border: 1px solid $edge; border-radius: 14px; }
 QFrame#Panel { background: $card; border: 1px solid $edge_strong; border-radius: 18px; }
 QFrame#ActionBar { background: $card; border: 1px solid $edge_strong; border-radius: 14px; }
+QFrame#Banner { background: $accent_soft; border: 1px solid $edge; border-radius: 14px; }
 QFrame#DropTarget { background: $accent_soft; border: 2px dashed $accent; border-radius: 14px; }
 QLabel { background: transparent; }
 QLabel#Title { font-size: 26px; font-weight: 700; }

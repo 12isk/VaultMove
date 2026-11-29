@@ -9,16 +9,19 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QSize, Qt
 from PySide6.QtGui import QAction, QKeySequence, QPixmap, QShortcut
-from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QSizePolicy,
+from PySide6.QtWidgets import (QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
+                               QPushButton, QSizePolicy,
                                QStackedWidget, QVBoxLayout, QWidget)
 
+from .. import __version__
 from .screens import fit_to_screen
 from . import icon as icons
 from . import theme
 from .backup_tab import BackupTab
 from .i18n import N_, tr
 from .symbols import symbol
-from .widgets import Card, EmptyState, SegmentBar, Toast, icon_button, kbd, label, refresh_symbols
+from .widgets import (Card, EmptyState, SegmentBar, Toast, icon_button, kbd, label, primary_button,
+                      refresh_symbols)
 
 SHORTCUTS = [
     (N_("General"), [("Ctrl+B", N_("Back Up Now")), ("Ctrl+.", N_("Stop the running backup")),
@@ -91,6 +94,38 @@ class TopBar(QWidget):
         self._search_icon.setIcon(symbol("search", 14, "subtext"))
 
 
+class UpdateBanner(QFrame):
+    """A slim strip under the top bar when the automatic check found a newer version."""
+
+    def __init__(self, ctrl, parent=None):
+        super().__init__(parent)
+        self.ctrl = ctrl
+        self.setObjectName("Banner")
+        self.setAccessibleName(tr("Update available"))
+        h = QHBoxLayout(self)
+        h.setContentsMargins(14, 8, 10, 8)
+        h.setSpacing(10)
+        self.text = label("", wrap=True)
+        self.btn_update = primary_button(tr("Update"))
+        self.btn_later = QPushButton(tr("Not Now"))
+        self.btn_later.setObjectName("Link")
+        h.addWidget(self.text, 1)
+        h.addWidget(self.btn_later)
+        h.addWidget(self.btn_update)
+        self.btn_update.clicked.connect(self._update)
+        self.btn_later.clicked.connect(self.hide)
+        self.hide()
+
+    def show_release(self, rel):
+        self.text.setText(tr("VaultMove %1 is available. You have %2.").replace("%1", rel.version).replace(
+            "%2", __version__))
+        self.show()
+
+    def _update(self):
+        self.hide()
+        self.ctrl.show_update_dialog()
+
+
 class MainWindow(QMainWindow):
     def __init__(self, ctrl):
         super().__init__()
@@ -115,6 +150,11 @@ class MainWindow(QMainWindow):
         body.setObjectName("Page")
         bl = QVBoxLayout(body)
         bl.setContentsMargins(20, 16, 20, 16)
+        self.banner = UpdateBanner(ctrl, body)
+        bl.addWidget(self.banner)
+        ctrl.updateAvailable.connect(self.banner.show_release)
+        if ctrl.update_available is not None:
+            self.banner.show_release(ctrl.update_available)
         self.stack = QStackedWidget(body)
         self.backup_tab = BackupTab(ctrl, self)
         self.stack.addWidget(self.backup_tab)

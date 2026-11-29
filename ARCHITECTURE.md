@@ -118,8 +118,14 @@ Deliberate deviations from the skill:
 
 ## Updates (`core/update.py`, `app/updates.py`)
 
-The only code that uses the network, and only after the user clicks **Check for Updates**: no background checks.
-It sends a single `GET https://api.github.com/repos/<UPDATE_REPO>/releases/latest` with a generic User-Agent.
+The only code that uses the network. It runs when the user clicks **Check for Updates**, or, if they turned on
+**Check for updates automatically** (`Config.auto_update_check`, off by default), from the controller's 60 s tick
+when `update.auto_check_due()` says a day has passed since `last_update_check_at` (recorded before the request, so
+a failing network isn't retried every minute). Either way it sends a single
+`GET https://api.github.com/repos/<UPDATE_REPO>/releases/latest` with a generic User-Agent. The automatic check
+only reads that JSON: if the version is newer it shows a tray notification (once per version) and the main
+window's `UpdateBanner`, whose **Update** button opens the normal dialog. Downloads start only from that dialog's
+**Download and Install** button.
 
 1. Only assets whose URL starts with `https://github.com/<UPDATE_REPO>/releases/download/` are considered.
 2. The asset for this install type (`VaultMove-Setup-*.exe` or `VaultMove-Portable-*.exe`) is streamed to

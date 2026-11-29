@@ -1,5 +1,7 @@
-"""In-app updates from GitHub Releases. Network is used ONLY when the user clicks
-"Check for Updates": there are no background checks and no telemetry.
+"""In-app updates from GitHub Releases. Network is used only when the user clicks
+"Check for Updates", or, if they turned on "Check for updates automatically",
+for one GET of the latest release at most once a day. No telemetry. Nothing is
+ever downloaded or installed without a click.
 
 Flow: fetch the latest release → pick the asset for this install type → download
 over HTTPS to a .part file while hashing → compare with SHA256SUMS.txt from the
@@ -31,6 +33,7 @@ API_LATEST = f"https://api.github.com/repos/{UPDATE_REPO}/releases/latest"
 DOWNLOAD_PREFIX = f"https://github.com/{UPDATE_REPO}/releases/download/"
 USER_AGENT = "VaultMove-updater"   # generic: no user, machine or account details are ever sent
 MAX_DOWNLOAD = 400 * 1024 * 1024
+AUTO_CHECK_INTERVAL = 86400   # automatic checks: at most once a day
 CHUNK = 256 * 1024
 
 
@@ -65,6 +68,16 @@ def parse_version(s: str) -> tuple:
 
 def is_newer(latest: str, current: str = __version__) -> bool:
     return parse_version(latest) > parse_version(current)
+
+
+def auto_check_due(cfg, now: float | None = None) -> bool:
+    """True when the opt-in daily check should run now. Off unless the user turned it on."""
+    if not getattr(cfg, "auto_update_check", False):
+        return False
+    now = time.time() if now is None else now
+    last = cfg.last_update_check_at
+    # A clock set back past the last check counts as due, once (the check then records the new time).
+    return last is None or now - last >= AUTO_CHECK_INTERVAL or now < last
 
 
 def install_mode() -> str:

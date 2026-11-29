@@ -455,3 +455,69 @@ def test_backup_page_on_wide_and_narrow_windows(qtbot, ctrl):
     QApplication.processEvents()
     assert tab.status_card.width() <= w.width()
     shot(w, "14_backup_narrow")
+
+
+def test_automatic_update_check_banner(qtbot, ctrl):
+    from vaultmove.app import controller as ctrl_mod
+    from vaultmove.core import config as cfgmod
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        import json
+        return json.dumps({"tag_name": "v9.9.9", "body": "", "html_url": "", "assets": []}).encode()
+
+    # Off by default: no request at all.
+    assert ctrl.cfg.auto_update_check is False
+    assert not ctrl.maybe_check_updates(now=time.time(), fetch=fetch)
+    assert calls == []
+    ctrl.show_window()
+    w = ctrl.window
+    qtbot.waitExposed(w)
+    assert not w.banner.isVisible()
+
+    ctrl.cfg.auto_update_check = True
+    now = time.time()
+    with qtbot.waitSignal(ctrl.updateAvailable, timeout=10000):
+        assert ctrl.maybe_check_updates(now=now, fetch=fetch)
+    assert calls == ["https://api.github.com/repos/12isk/VaultMove/releases/latest"]
+    assert cfgmod.load(ctrl.cfg_dir).last_update_check_at == now
+    assert ctrl.update_available.version == "9.9.9"
+    qtbot.waitUntil(w.banner.isVisible, timeout=5000)
+    assert "9.9.9" in w.banner.text.text()
+    shot(w, "19_update_banner")
+    # Once a day at most.
+    assert not ctrl.maybe_check_updates(now=now + 3600, fetch=fetch)
+    assert len(calls) == 1
+    # Update opens the existing dialog (it re-checks; nothing is downloaded without a click).
+    opened = []
+    ctrl.show_update_dialog = lambda: opened.append(1)
+    w.banner.btn_update.click()
+    assert opened == [1] and not w.banner.isVisible()
+    assert ctrl_mod.update.auto_check_due(ctrl.cfg, now + 86400)
+
+
+def test_automatic_update_check_same_version_shows_nothing(qtbot, ctrl):
+    import json
+    from vaultmove import __version__
+    ctrl.cfg.auto_update_check = True
+    ctrl.show_window()
+    qtbot.waitExposed(ctrl.window)
+    body = json.dumps({"tag_name": "v" + __version__, "assets": []}).encode()
+    ctrl.maybe_check_updates(now=time.time(), fetch=lambda u: body)
+    qtbot.wait(300)
+    assert ctrl.update_available is None and not ctrl.window.banner.isVisible()
+
+
+def test_settings_auto_update_checkbox_saves(qtbot, ctrl, monkeypatch):
+    from vaultmove.app import dialogs
+    from vaultmove.core import config as cfgmod
+    started = []
+    monkeypatch.setattr(ctrl, "maybe_check_updates", lambda *a, **k: started.append(1))
+    ctrl.show_window()
+    s = dialogs.SettingsDialog(ctrl, ctrl.window)
+    assert not s.auto_update.isChecked()
+    s.auto_update.setChecked(True)
+    s._save()
+    assert cfgmod.load(ctrl.cfg_dir).auto_update_check is True
+    assert started == [1]          # turning it on checks once right away

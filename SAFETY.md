@@ -26,6 +26,25 @@ Related tests: two instances racing (`test_two_instances_racing`, `test_two_thre
 (`test_cancel_mid_run_is_clean`), the latest copy is never pruned (`test_latest_copy_is_never_pruned`), and
 crash during pruning (`test_crash_mid_prune`).
 
+## Network
+
+VaultMove has no telemetry and no other network code. The only requests go to GitHub for updates (`core/update.py`):
+
+* **Check for Updates** (Settings), on click: `GET https://api.github.com/repos/12isk/VaultMove/releases/latest`.
+* **Check for updates automatically**, opt-in and **off by default** (`Config.auto_update_check`; settings files
+  without the key load as off): the same single GET, at most once a day (`update.auto_check_due`). A newer version
+  shows a tray notification and a banner; nothing is downloaded or installed until you click **Update** and then
+  **Download and Install**.
+* Downloads: only this repository's release assets (`github.com/12isk/VaultMove/releases/download/...`), verified
+  against the release's `SHA256SUMS.txt` before use. No user, machine or account details are sent (generic
+  User-Agent).
+
+Tests: `tests/test_update.py` (`test_auto_check_is_off_by_default_and_daily_when_on`,
+`test_auto_check_only_contacts_this_repos_api`, `test_check_latest_keeps_only_this_repos_release_assets`, the
+checksum and download tests); `tests/test_ui_smoke.py` (`test_automatic_update_check_banner`, which also checks that
+nothing is requested while the setting is off, `test_automatic_update_check_same_version_shows_nothing`,
+`test_settings_auto_update_checkbox_saves`).
+
 ## Known limits (honest list)
 
 * **Read-back verification goes through the OS cache.** The just-written `.vmtmp` is re-read with normal buffered

@@ -18,6 +18,7 @@ class Tray(QSystemTrayIcon):
         self._state = None
         self._progress_bucket = None
         self._last_notice: dict[str, float] = {}
+        self._shown_key = ""
         self._icons = {s: icons.make_icon(s) for s in icons.STATES}
         self.menu = QMenu()
         self.act_status = QAction("", self.menu)
@@ -40,10 +41,17 @@ class Tray(QSystemTrayIcon):
         self.act_quit.triggered.connect(lambda: ctrl.quit())
         self.setContextMenu(self.menu)
         self.activated.connect(self._activated)
+        self.messageClicked.connect(self._message_clicked)
         self.set_state("idle", tr("VaultMove"))
 
     def _activated(self, reason):
         if reason in (QSystemTrayIcon.Trigger, QSystemTrayIcon.DoubleClick):
+            self.ctrl.show_window()
+
+    def _message_clicked(self):
+        if self._shown_key == "update" and self.ctrl.update_available is not None:
+            self.ctrl.show_update_dialog()
+        else:
             self.ctrl.show_window()
 
     def set_state(self, state: str, text: str, progress: float | None = None):
@@ -67,6 +75,7 @@ class Tray(QSystemTrayIcon):
         if min_interval and now - self._last_notice.get(key, 0) < min_interval:
             return False
         self._last_notice[key] = now
+        self._shown_key = key
         icon = {"info": QSystemTrayIcon.Information, "warning": QSystemTrayIcon.Warning,
                 "error": QSystemTrayIcon.Critical}[level]
         if self.supportsMessages() and self.isVisible():

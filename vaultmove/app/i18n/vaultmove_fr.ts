@@ -260,6 +260,10 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>Votre première sauvegarde va bientôt commencer.</translation>
     </message>
     <message>
+        <source>Click here or open VaultMove, then click Update. Nothing is downloaded until you do.</source>
+        <translation>Cliquez ici ou ouvrez VaultMove, puis cliquez sur Mettre à jour. Rien n’est téléchargé avant.</translation>
+    </message>
+    <message>
         <source>A backup is running. Stop it and quit? Nothing will be lost; it continues next time.</source>
         <translation>Une sauvegarde est en cours. L’arrêter et quitter ? Rien ne sera perdu ; elle reprendra la prochaine fois.</translation>
     </message>
@@ -286,6 +290,10 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
     <message>
         <source>Connect your backup drive, then try again.</source>
         <translation>Branchez votre disque de sauvegarde, puis réessayez.</translation>
+    </message>
+    <message>
+        <source>VaultMove %1 is available</source>
+        <translation>VaultMove %1 est disponible</translation>
     </message>
     <message>
         <source>Backup complete</source>
@@ -608,6 +616,10 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>Se connecte à GitHub uniquement quand vous cliquez</translation>
     </message>
     <message>
+        <source>Check for updates automatically (once a day; nothing is downloaded without your click)</source>
+        <translation>Rechercher les mises à jour automatiquement (une fois par jour ; rien n’est téléchargé sans votre clic)</translation>
+    </message>
+    <message>
         <source>Freeing space in a OneDrive (or other cloud-synced) folder also deletes the file from OneDrive online and from every other device synced to it. The copy on your backup drive becomes the only one.
 
 Free space in cloud folders anyway?</source>
@@ -774,6 +786,18 @@ La copie la plus récente de chaque fichier est toujours conservée.</translatio
         <translation>Réglages (Ctrl+,)</translation>
     </message>
     <message>
+        <source>Update available</source>
+        <translation>Mise à jour disponible</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Mettre à jour</translation>
+    </message>
+    <message>
+        <source>Not Now</source>
+        <translation>Plus tard</translation>
+    </message>
+    <message>
         <source>Stop the running backup</source>
         <translation>Arrêter la sauvegarde en cours</translation>
     </message>
@@ -836,6 +860,10 @@ La copie la plus récente de chaque fichier est toujours conservée.</translatio
     <message>
         <source>Backups continue in the background. Find VaultMove in the notification area.</source>
         <translation>Les sauvegardes continuent en arrière-plan. VaultMove se trouve dans la zone de notification.</translation>
+    </message>
+    <message>
+        <source>VaultMove %1 is available. You have %2.</source>
+        <translation>VaultMove %1 est disponible. Vous avez la version %2.</translation>
     </message>
     <message>
         <source>On this PC</source>
@@ -1054,8 +1082,8 @@ La copie la plus récente de chaque fichier est toujours conservée.</translatio
         <translation>Mises à jour de VaultMove</translation>
     </message>
     <message>
-        <source>VaultMove only contacts GitHub when you click Check for Updates. The download is checked against its published SHA-256 checksum before anything is installed. Your settings and backups are kept.</source>
-        <translation>VaultMove ne contacte GitHub que lorsque vous cliquez sur Rechercher des mises à jour. Le téléchargement est comparé à sa somme de contrôle SHA-256 publiée avant toute installation. Vos réglages et vos sauvegardes sont conservés.</translation>
+        <source>VaultMove only contacts GitHub when you click Check for Updates, or once a day if you turned on automatic checks. Nothing is downloaded until you click Download and Install, and the download is checked against its published SHA-256 checksum before anything is installed. Your settings and backups are kept.</source>
+        <translation>VaultMove ne contacte GitHub que lorsque vous cliquez sur Rechercher des mises à jour, ou une fois par jour si vous avez activé la recherche automatique. Rien n’est téléchargé avant que vous cliquiez sur Télécharger et installer, et le téléchargement est comparé à sa somme de contrôle SHA-256 publiée avant toute installation. Vos réglages et vos sauvegardes sont conservés.</translation>
     </message>
     <message>
         <source>A backup is running. Install the update when it has finished.</source>

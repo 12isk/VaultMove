@@ -345,6 +345,10 @@ class SettingsDialog(QDialog):
         self.btn_update = QPushButton(tr("Check for Updates…"))
         self.btn_update.setToolTip(tr("Connects to GitHub only when you click"))
         self.btn_update.clicked.connect(self._updates)
+        self.auto_update = QCheckBox(tr("Check for updates automatically (once a day; nothing is downloaded "
+                                        "without your click)"))
+        self.auto_update.setChecked(c.auto_update_check)
+        v.addWidget(self.auto_update)
         v.addLayout(hbox(label(tr("VaultMove version %1").replace("%1", __version__), "Subtle"), None,
                          self.btn_update))
         v.addStretch(1)
@@ -380,10 +384,14 @@ class SettingsDialog(QDialog):
         c.language = self.lang.currentData()
         c.vault.allow_same_drive = self.same.isChecked()
         c.excludes = [x.strip() for x in self.excl.toPlainText().splitlines() if x.strip()]
+        auto_on = self.auto_update.isChecked() and not c.auto_update_check
+        c.auto_update_check = self.auto_update.isChecked()
         if self.startup.isChecked() != c.start_with_windows:
             self.ctrl.set_start_with_windows(self.startup.isChecked())
         self.ctrl.save()
         self.ctrl.update_status()
+        if auto_on:
+            self.ctrl.maybe_check_updates()
         if lang_changed:
             QMessageBox.information(self, "VaultMove", tr("The new language is used after VaultMove restarts."))
         self.accept()

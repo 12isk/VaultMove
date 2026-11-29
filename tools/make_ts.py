@@ -371,8 +371,17 @@ FR = {
     "Download and Install": "Télécharger et installer",
     "Verified. Installing and restarting VaultMove…": "Vérifié. Installation et redémarrage de VaultMove…",
     "VaultMove updates": "Mises à jour de VaultMove",
-    "VaultMove only contacts GitHub when you click Check for Updates. The download is checked against its published SHA-256 checksum before anything is installed. Your settings and backups are kept.":
-        "VaultMove ne contacte GitHub que lorsque vous cliquez sur Rechercher des mises à jour. Le téléchargement est comparé à sa somme de contrôle SHA-256 publiée avant toute installation. Vos réglages et vos sauvegardes sont conservés.",
+    "VaultMove only contacts GitHub when you click Check for Updates, or once a day if you turned on automatic checks. Nothing is downloaded until you click Download and Install, and the download is checked against its published SHA-256 checksum before anything is installed. Your settings and backups are kept.":
+        "VaultMove ne contacte GitHub que lorsque vous cliquez sur Rechercher des mises à jour, ou une fois par jour si vous avez activé la recherche automatique. Rien n’est téléchargé avant que vous cliquiez sur Télécharger et installer, et le téléchargement est comparé à sa somme de contrôle SHA-256 publiée avant toute installation. Vos réglages et vos sauvegardes sont conservés.",
+    "Check for updates automatically (once a day; nothing is downloaded without your click)":
+        "Rechercher les mises à jour automatiquement (une fois par jour ; rien n’est téléchargé sans votre clic)",
+    "VaultMove %1 is available": "VaultMove %1 est disponible",
+    "Click here or open VaultMove, then click Update. Nothing is downloaded until you do.":
+        "Cliquez ici ou ouvrez VaultMove, puis cliquez sur Mettre à jour. Rien n’est téléchargé avant.",
+    "VaultMove %1 is available. You have %2.": "VaultMove %1 est disponible. Vous avez la version %2.",
+    "Update available": "Mise à jour disponible",
+    "Update": "Mettre à jour",
+    "Not Now": "Plus tard",
     "A backup is running. Install the update when it has finished.":
         "Une sauvegarde est en cours. Installez la mise à jour quand elle sera terminée.",
     "a backup started; try again when it has finished": "une sauvegarde a commencé ; réessayez quand elle sera terminée",

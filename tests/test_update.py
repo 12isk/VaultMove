@@ -129,3 +129,23 @@ def test_finish_portable_update_only_deletes_the_old_vaultmove_exe(tmp_path):
 
 def test_install_mode_from_source():
     assert update.install_mode() == "source"
+
+
+def test_auto_check_is_off_by_default_and_daily_when_on():
+    from vaultmove.core.config import Config, config_from_dict
+    c = Config()
+    assert c.auto_update_check is False
+    assert not update.auto_check_due(c, now=1_000_000)          # off: never checks
+    assert config_from_dict({}).auto_update_check is False      # old settings files: still off
+    c.auto_update_check = True
+    assert update.auto_check_due(c, now=1_000_000)               # never checked yet
+    c.last_update_check_at = 1_000_000
+    assert not update.auto_check_due(c, now=1_000_000 + 3600)    # an hour later: not again
+    assert not update.auto_check_due(c, now=1_000_000 + 86399)
+    assert update.auto_check_due(c, now=1_000_000 + 86400)       # a day later
+    assert update.auto_check_due(c, now=999_000)                 # clock set back: once
+
+
+def test_auto_check_only_contacts_this_repos_api():
+    assert update.API_LATEST == f"https://api.github.com/repos/{UPDATE_REPO}/releases/latest"
+    assert UPDATE_REPO == "12isk/VaultMove"

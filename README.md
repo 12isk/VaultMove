@@ -4,8 +4,14 @@ Automatic, versioned backup of your folders to an external drive for Windows 10/
 once a file is safely backed up, verified and old enough, VaultMove can remove the original to free space on
 the PC.
 
-* Native window (PySide6 / Qt Widgets). No browser, no web server, no telemetry. The only network access is
-  **Settings → Check for Updates**, and only when you click it.
+* Native window (PySide6 / Qt Widgets). No browser, no web server, no telemetry. The only network access is the
+  update check: **Settings → Check for Updates** when you click it, plus, only if you turn on **Check for updates
+  automatically** (off by default), one request to `api.github.com/repos/12isk/VaultMove` at most once a day.
+  Nothing is downloaded without your click.
+* Website: [`website/`](website/), plain HTML/CSS/JS with no build step, published to GitHub Pages by
+  `.github/workflows/pages.yml` (needs Settings → Pages → Source: GitHub Actions). Its screenshots come from
+  `python tools/site_screenshots.py`. User guide: [docs/user-guide.md](docs/user-guide.md)
+  ([français](docs/guide-utilisateur.md)).
 * Backups are plain files on the drive (`VaultMove\data\...`), readable even without VaultMove.
 * Safety rules and the tests that enforce them: [SAFETY.md](SAFETY.md). Design: [ARCHITECTURE.md](ARCHITECTURE.md).
   What still needs a human: [MANUAL_TESTS.md](MANUAL_TESTS.md).
@@ -108,6 +114,9 @@ UI tests run offscreen (`QT_QPA_PLATFORM=offscreen`). The 200k-file performance 
   VaultMove fetches the latest GitHub Release, verifies the file against the release's `SHA256SUMS.txt`, upgrades in
   place (silent installer, or the new portable exe next to the old one, which then removes the old one) and restarts.
   Settings, backups and the start-with-Windows choice are kept. Updating is refused while a backup is running.
+* **Automatic check (1.2.0 and later, opt-in):** Settings → **Check for updates automatically**. At most once a day
+  VaultMove asks GitHub for the latest release. If it's newer, you get a tray notification and a banner in the window
+  with an **Update** button, which opens the dialog above. It never downloads or installs anything by itself.
 * **By hand:** run the new `VaultMove-Setup-x.y.z.exe` over the installed one (in-place upgrade, no uninstall), or
   replace the portable exe.
 

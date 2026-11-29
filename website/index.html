@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VaultMove: versioned backup for Windows that can free up space safely</title>
+<meta name="description" content="VaultMove backs up your folders to an external drive with every older version kept, and can free up space on your PC once each file is verified on the drive. Windows 10 and 11.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="VaultMove">
+<meta property="og:description" content="Versioned backup to an external drive, with verified Free up space. Windows 10 and 11.">
+<meta property="og:image" content="assets/shots/backup-light.png">
+<link rel="icon" type="image/png" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Set theme and language before first paint (no flash). Everything else is in main.js.
+  (function () {
+    var d = document.documentElement, t = null, l = null;
+    try { t = localStorage.getItem("vm-theme"); l = localStorage.getItem("vm-lang"); } catch (e) {}
+    if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
+    var q = /[?&]lang=(en|fr)(?:&|$)/.exec(location.search);
+    if (q) l = q[1];
+    if (!l) l = (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+    d.setAttribute("lang", l);
+    d.className = "js";
+  })();
+</script>
+<script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="VaultMove home">
+      <img src="assets/favicon-64.png" alt="" width="28" height="28">
+      <span>VaultMove</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#screens" data-i18n="nav.screens">Screenshots</a>
+      <a href="#safety" data-i18n="nav.safety">Safety</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      <a href="https://github.com/12isk/VaultMove/blob/main/docs/user-guide.md" data-guide data-i18n="nav.guide">Guide</a>
+    </nav>
+    <div class="nav-tools">
+      <button class="chip" type="button" id="lang-toggle" aria-label="Français">FR</button>
+      <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch light or dark" data-i18n-aria="theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="#download" data-i18n="nav.download">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-copy">
+      <img class="hero-icon" src="assets/icon-512.png" alt="VaultMove icon" width="96" height="96">
+      <p class="eyebrow" data-i18n="hero.eyebrow">Backup for Windows 10 and 11</p>
+      <h1 data-i18n="hero.title">Every version kept.<br>Space freed only when it’s safe.</h1>
+      <p class="lede" data-i18n="hero.lede">VaultMove backs up your folders to an external drive and keeps older versions, like a time machine for your files. When you want the room back, it frees space on your PC, but only for files it has checked on the drive first.</p>
+      <div class="cta">
+        <a class="btn btn-primary btn-lg" href="https://github.com/12isk/VaultMove/releases/latest" data-asset="setup">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+          <span data-i18n="hero.download">Download for Windows</span>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="https://github.com/12isk/VaultMove" data-i18n="hero.github">View on GitHub</a>
+      </div>
+      <p class="meta"><span data-version>Latest release</span> · <span data-i18n="hero.meta">Free · No account · No telemetry</span></p>
+    </div>
+    <div class="wrap hero-shot">
+      <figure class="window">
+        <img class="only-light" src="assets/shots/backup-light.png" width="1060" height="720" alt="The VaultMove Back Up page: backed up just now, This PC and Backup drive cards, Free up space on for files older than 30 days, and two folders being backed up." data-i18n-alt="alt.backup">
+        <img class="only-dark" src="assets/shots/backup-dark.png" width="1060" height="720" alt="The VaultMove Back Up page in dark mode." data-i18n-alt="alt.backupDark" loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="feat.eyebrow">What it does</p>
+      <h2 data-i18n="feat.title">Set it up once. It keeps going.</h2>
+      <div class="grid-4">
+        <article class="card reveal">
+          <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/><path d="M12 8v4.2l3 1.8"/></svg></div>
+          <h3 data-i18n="feat.1.t">Versioned backup</h3>
+          <p data-i18n="feat.1.d">Every hour, or when you plug the drive in, VaultMove copies what changed. Older versions are kept: everything from the last day, one a day for a month, one a week after that. The latest copy of a file is never thinned away.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/><path d="m9.5 13 2 2 3.5-4"/></svg></div>
+          <h3 data-i18n="feat.2.t">Free up space, verified</h3>
+          <p data-i18n="feat.2.d">Optional and off until you turn it on. A file is removed from your PC only if it hasn’t changed for the days you chose, its copy on the drive is re-read and matches, and it was backed up in an earlier run. The first week, freed files go to the Recycle Bin.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.5 4.3 4.3 0 0 0 7 18z"/><path d="M12 11v4m0 0-1.8-1.8M12 15l1.8-1.8"/></svg></div>
+          <h3 data-i18n="feat.3.t">Safe with cloud folders</h3>
+          <p data-i18n="feat.3.d">OneDrive, Dropbox and other synced folders are backed up, but VaultMove never frees space in them, because deleting there would delete in the cloud and on your other devices too. You can opt in, with a clear warning. Online-only files are never touched.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18" r="1.6"/><path d="M15.5 6H20M15.5 12H19M15.5 18H18"/></svg></div>
+          <h3 data-i18n="feat.4.t">Restore with a timeline</h3>
+          <p data-i18n="feat.4.d">Browse your folders as they were on any date, search every version, and see where a file went. Restoring checks each file and never overwrites what you have: a restored copy is saved next to it.</p>
+        </article>
+      </div>
+      <ul class="chips reveal" aria-label="More features" data-i18n-aria="feat.more">
+        <li data-i18n="chip.1">Lives in the tray</li>
+        <li data-i18n="chip.2">Backs up open files (on request)</li>
+        <li data-i18n="chip.3">Pauses on low battery</li>
+        <li data-i18n="chip.4">Plain files on the drive</li>
+        <li data-i18n="chip.5">Installer or portable</li>
+        <li data-i18n="chip.6">English and French</li>
+        <li data-i18n="chip.7">Light and dark</li>
+        <li data-i18n="chip.8">Keyboard shortcuts</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  <section class="section" id="screens">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="shots.eyebrow">Screenshots</p>
+      <h2 data-i18n="shots.title">Two pages. Nothing to learn.</h2>
+      <div class="split reveal">
+        <div class="split-copy">
+          <h3 data-i18n="shots.1.t">Browse &amp; Restore</h3>
+          <p data-i18n="shots.1.d">Pick a date on the timeline and the folder shows what it held then. Each file says whether it’s still on this PC, only on the backup drive, or an older version. Select files and click Restore, or drag them out.</p>
+        </div>
+        <figure class="window">
+          <img class="only-light" src="assets/shots/restore-light.png" width="1060" height="720" loading="lazy" alt="Browse and Restore: the Projects folder with four files marked On this PC, a timeline on the right and a Restore bar at the bottom." data-i18n-alt="alt.restore">
+          <img class="only-dark" src="assets/shots/restore-dark.png" width="1060" height="720" loading="lazy" alt="Browse and Restore in dark mode, with the timeline on the right." data-i18n-alt="alt.restoreDark">
+        </figure>
+      </div>
+      <div class="split split-rev reveal">
+        <div class="split-copy">
+          <h3 data-i18n="shots.2.t">Tells you when there’s a new version</h3>
+          <p data-i18n="shots.2.d">If you turn on <em>Check for updates automatically</em>, VaultMove looks once a day and shows a banner when a new version is out. Click Update to see what’s new; nothing is downloaded until you say so.</p>
+        </div>
+        <figure class="window">
+          <img class="only-light" src="assets/shots/update-banner.png" width="1060" height="720" loading="lazy" alt="The Back Up page with a banner at the top: a new version is available, with Not Now and Update buttons." data-i18n-alt="alt.banner">
+          <img class="only-dark" src="assets/shots/update-banner-dark.png" width="1060" height="720" loading="lazy" alt="The same update banner in dark mode." data-i18n-alt="alt.bannerDark">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Safety -->
+  <section class="section band" id="safety">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="safe.eyebrow">Safety</p>
+      <h2 data-i18n="safe.title">Built for the day the backup is the only copy.</h2>
+      <p class="sub" data-i18n="safe.sub">Once a file has been freed, the drive holds the only copy. So the rules come first, and each one is checked by automated tests on every build.</p>
+      <ol class="rules">
+        <li class="reveal"><h3 data-i18n="safe.1.t">Checked twice before anything is removed</h3><p data-i18n="safe.1.d">The copy on the drive and the file on your PC are both re-read and compared right before removal, through a handle that stops other programs from changing the file meanwhile.</p></li>
+        <li class="reveal"><h3 data-i18n="safe.2.t">Off until you say so</h3><p data-i18n="safe.2.d">Free up space has to be turned on, confirmed, and previewed first. The preview lists every file it would remove.</p></li>
+        <li class="reveal"><h3 data-i18n="safe.3.t">Crash-safe</h3><p data-i18n="safe.3.d">Copies are written to a temporary file, verified, then put in place. A journal finishes or rolls back any step cut short by a crash or a pulled cable.</p></li>
+        <li class="reveal"><h3 data-i18n="safe.4.t">Nothing is ever overwritten</h3><p data-i18n="safe.4.d">Changed files keep their older versions. Restores never replace a file you have. Dragging out of VaultMove always copies.</p></li>
+        <li class="reveal"><h3 data-i18n="safe.5.t">A record of everything</h3><p data-i18n="safe.5.d">Every copy, version and removal is written to a log that can’t be edited, so “where did my file go?” always has an answer.</p></li>
+        <li class="reveal"><h3 data-i18n="safe.6.t">Your files stay yours</h3><p data-i18n="safe.6.d">Backups are ordinary files and folders on the drive, readable without VaultMove. No account, no cloud, no telemetry. The only network use is checking GitHub for updates.</p></li>
+      </ol>
+      <p><a class="link" href="https://github.com/12isk/VaultMove/blob/main/SAFETY.md" data-i18n="safe.link">Read every rule and the test that enforces it →</a></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap narrow">
+      <p class="eyebrow" data-i18n="faq.eyebrow">FAQ</p>
+      <h2 data-i18n="faq.title">Questions</h2>
+      <div class="faq">
+        <details><summary data-i18n="faq.1.q">What do I need?</summary><p data-i18n="faq.1.a">A PC with Windows 10 or 11 (64-bit) and an external drive with room for your folders. VaultMove refuses a backup on the same disk as your files unless you allow it, and never frees space in that case.</p></details>
+        <details><summary data-i18n="faq.2.q">Will it delete my files?</summary><p data-i18n="faq.2.a">Not unless you turn on Free up space, confirm it and look at the preview. Even then it only removes files that haven’t changed for the number of days you chose and whose copy on the drive has just been checked. During the first week, removed files go to the Recycle Bin.</p></details>
+        <details><summary data-i18n="faq.3.q">What happens with OneDrive?</summary><p data-i18n="faq.3.a">OneDrive and other cloud folders are backed up like any other folder. By default, VaultMove never frees space in them. If you choose to, Settings explains first that a freed file also disappears from OneDrive online and your other devices.</p></details>
+        <details><summary data-i18n="faq.4.q">Does it go online?</summary><p data-i18n="faq.4.a">Only to check GitHub for a new version: when you click Check for Updates, or once a day if you turn on automatic checks (off by default). Downloads only happen when you click, and are checked against a published SHA-256 checksum.</p></details>
+        <details><summary data-i18n="faq.5.q">Windows says it “protected my PC”. Is that normal?</summary><p data-i18n="faq.5.a">Yes, for now. VaultMove isn’t code-signed yet, so SmartScreen warns about a new download. Click More info, then Run anyway. You can compare the file with SHA256SUMS.txt on the release page first.</p></details>
+        <details><summary data-i18n="faq.6.q">Can I open my backup without VaultMove?</summary><p data-i18n="faq.6.a">Yes. The drive holds normal files in normal folders, with older versions in a <code>_versions</code> folder. Any file explorer can read them.</p></details>
+        <details><summary data-i18n="faq.7.q">Installer or portable?</summary><p data-i18n="faq.7.a">The installer puts VaultMove in your Start menu and keeps settings in your user profile. The portable exe runs from anywhere, a USB stick for example, and keeps its settings next to itself. Both update themselves the same way.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="section" id="download">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="dl.eyebrow">Download</p>
+      <h2 data-i18n="dl.title">Get VaultMove</h2>
+      <p class="sub"><span data-version>Latest release</span> · <span data-i18n="dl.sub">Windows 10 and 11, 64-bit</span></p>
+      <div class="grid-2">
+        <div class="card dl reveal">
+          <h3 data-i18n="dl.1.t">Installer</h3>
+          <p data-i18n="dl.1.d">Recommended. Adds VaultMove to the Start menu and can start it with Windows.</p>
+          <a class="btn btn-primary" href="https://github.com/12isk/VaultMove/releases/latest" data-asset="setup">
+            <span data-i18n="dl.1.b">Download installer</span> <span class="size" data-size="setup"></span>
+          </a>
+        </div>
+        <div class="card dl reveal">
+          <h3 data-i18n="dl.2.t">Portable</h3>
+          <p data-i18n="dl.2.d">One file, nothing to install. Keeps its settings in a folder next to it.</p>
+          <a class="btn btn-ghost" href="https://github.com/12isk/VaultMove/releases/latest" data-asset="portable">
+            <span data-i18n="dl.2.b">Download portable</span> <span class="size" data-size="portable"></span>
+          </a>
+        </div>
+      </div>
+      <p class="fine">
+        <a class="link" href="https://github.com/12isk/VaultMove/releases/latest" data-asset="sums" data-i18n="dl.sums">SHA256SUMS.txt</a> ·
+        <a class="link" href="https://github.com/12isk/VaultMove/blob/main/CHANGELOG.md" data-i18n="dl.changelog">Changelog</a> ·
+        <a class="link" href="https://github.com/12isk/VaultMove/releases" data-i18n="dl.all">All releases</a> ·
+        <a class="link" href="https://github.com/12isk/VaultMove/blob/main/docs/user-guide.md" data-guide data-i18n="dl.guide">User guide</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="brand"><img src="assets/favicon-64.png" alt="" width="22" height="22"><span>VaultMove</span></div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/12isk/VaultMove" data-i18n="foot.source">Source</a>
+      <a href="https://github.com/12isk/VaultMove/blob/main/docs/user-guide.md" data-guide data-i18n="foot.guide">Guide</a>
+      <a href="https://github.com/12isk/VaultMove/blob/main/CHANGELOG.md" data-i18n="foot.changelog">Changelog</a>
+      <a href="https://github.com/12isk/VaultMove/blob/main/SAFETY.md" data-i18n="foot.safety">Safety rules</a>
+      <a href="https://github.com/12isk/VaultMove/issues" data-i18n="foot.issues">Report a problem</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

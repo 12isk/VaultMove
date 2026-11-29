@@ -13,7 +13,7 @@ import time
 from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 
-from ..core import config as cfgmod, vault, winapi
+from ..core import config as cfgmod, update, vault, winapi
 from ..core.config import Config
 from ..core.errors import ConfigError
 from . import startup
@@ -30,6 +30,7 @@ TICK_MS = 60_000
 class AppController(QObject):
     stateChanged = Signal()
     progressChanged = Signal(dict)
+    updateAvailable = Signal(object)   # core.update.Release, from the opt-in daily check
 
     def __init__(self, app: QApplication, cfg_dir: str, *, portable: bool = False, theme_mgr=None,
                  enable_tray: bool = True, enable_watch: bool = True, enable_timer: bool = True):
@@ -61,6 +62,7 @@ class AppController(QObject):
         self.progress_info: dict = {}
         self._quitting = False
         self._plug_pending = False
+        self.update_available = None   # newer Release found by the automatic check
 
         self.service = BackupService(self)
         self.service.progress.connect(self._on_progress)
@@ -171,6 +173,7 @@ class AppController(QObject):
             self.service.cancel("battery")
 
     def tick(self):
+        self.maybe_check_updates()
         root = self.refresh_vault()
         self._check_power_midrun()
         c = self.cfg
@@ -202,6 +205,42 @@ class AppController(QObject):
             if not self.service.busy and self.power_ok():
                 self._plug_pending = False
                 self.service.start_backup(manual=False)
+
+    # ------------------------------------------------------------------ updates
+
+    def maybe_check_updates(self, now: float | None = None, fetch=None) -> bool:
+        """Opt-in automatic check: one GET to api.github.com at most once a day. Never downloads."""
+        if not update.auto_check_due(self.cfg, now):
+            return False
+        # Recorded before the request, so a failing network is not retried every minute.
+        self.cfg.last_update_check_at = time.time() if now is None else now
+        self.save()
+        from .workers import run_async
+        fn = update.check_latest if fetch is None else (lambda: update.check_latest(fetch=fetch))
+        run_async(fn, self._auto_update_checked,
+                  lambda m: log.info("automatic update check failed: %s", m.splitlines()[0]))
+        return True
+
+    def _auto_update_checked(self, rel):
+        if not update.is_newer(rel.version):
+            self.update_available = None
+            return
+        self.update_available = rel
+        log.info("VaultMove %s is available", rel.version)
+        self.updateAvailable.emit(rel)
+        if self.tray is not None and self.cfg.update_notified_version != rel.version:
+            self.tray.notify("update", tr("VaultMove %1 is available").replace("%1", rel.version),
+                             tr("Click here or open VaultMove, then click Update. Nothing is downloaded "
+                                "until you do."))
+        if self.cfg.update_notified_version != rel.version:
+            self.cfg.update_notified_version = rel.version
+            self.save()
+
+    def show_update_dialog(self):
+        """The existing Check for Updates dialog (it checks again, then waits for Download and Install)."""
+        self.show_window()
+        from .updates import UpdateDialog
+        UpdateDialog(self, self.window).exec()
 
     # ------------------------------------------------------------------ actions
 

@@ -1,4 +1,4 @@
-"""'Check for Updates' dialog. The only place VaultMove ever goes online, and only on click."""
+"""'Check for Updates' dialog. Downloads and installs only on click (see core/update.py for the network rules)."""
 
 from __future__ import annotations
 
@@ -47,9 +47,10 @@ class UpdateDialog(QDialog):
         self.bar.setTextVisible(False)
         self.bar.hide()
         v.addWidget(self.bar)
-        v.addWidget(label(tr("VaultMove only contacts GitHub when you click Check for Updates. The download is "
-                             "checked against its published SHA-256 checksum before anything is installed. Your "
-                             "settings and backups are kept."), "Subtle", wrap=True))
+        v.addWidget(label(tr("VaultMove only contacts GitHub when you click Check for Updates, or once a day if you "
+                             "turned on automatic checks. Nothing is downloaded until you click Download and "
+                             "Install, and the download is checked against its published SHA-256 checksum before "
+                             "anything is installed. Your settings and backups are kept."), "Subtle", wrap=True))
         self.btn_page = QPushButton(tr("Open Release Page"))
         self.btn_page.hide()
         self.btn_close = QPushButton(tr("Close"))
