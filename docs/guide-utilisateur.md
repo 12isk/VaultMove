@@ -1,8 +1,8 @@
 # Guide d’utilisation de VaultMove
 
 VaultMove sauvegarde les dossiers de votre choix sur un disque externe et garde les anciennes versions de vos
-fichiers. Si vous le voulez, il peut aussi libérer de l’espace sur votre PC en retirant les originaux qui sont en
-sécurité sur le disque.
+fichiers. Si vous le voulez, il peut aussi libérer de l’espace sur votre PC en retirant les originaux qui sont déjà
+en sécurité sur le disque.
 
 *In English: [User guide](user-guide.md).*
 
@@ -16,109 +16,119 @@ sécurité sur le disque.
 
 ## 1. Installer et configurer
 
-1. Téléchargez VaultMove depuis la [dernière version](https://github.com/12isk/VaultMove/releases/latest) :
-   - **`VaultMove-Setup-x.y.z.exe`** : l’installeur (conseillé) ;
-   - **`VaultMove-Portable-x.y.z.exe`** : un seul exe qui garde ses réglages à côté de lui, par exemple sur une clé
-     USB.
-2. Windows peut afficher *Windows a protégé votre ordinateur*, car VaultMove n’est pas encore signé. Cliquez sur
-   **Informations complémentaires**, puis **Exécuter quand même**. Pour vérifier le fichier avant, comparez son
-   SHA-256 avec `SHA256SUMS.txt` sur la page de la version (`Get-FileHash .\VaultMove-Setup-x.y.z.exe` dans
-   PowerShell).
-3. L’assistant de configuration a trois étapes :
-   - **Choisissez votre disque de sauvegarde.** Utilisez un disque USB ou un SSD externe. VaultMove reconnaît le
-     disque à son identité, pas à sa lettre : il le retrouve même si Windows lui donne une autre lettre. Un disque
-     situé sur le même disque physique que vos fichiers est refusé, sauf si vous l’autorisez (une panne ferait
-     perdre les deux copies).
-   - **Choisissez quoi sauvegarder.** Ajoutez des dossiers comme Documents et Images. Vous pourrez changer ça plus
+1. Téléchargez VaultMove depuis la [dernière version](https://github.com/12isk/VaultMove/releases/latest). Il en
+   existe deux. `VaultMove-Setup-x.y.z.exe` est l’installeur, celui qui convient à la plupart des gens.
+   `VaultMove-Portable-x.y.z.exe` est un seul exe qui garde ses réglages dans un dossier à côté de lui : vous pouvez
+   le lancer depuis une clé USB.
+2. Windows peut afficher *Windows a protégé votre ordinateur*, parce que VaultMove n’est pas encore signé. Cliquez
+   sur **Informations complémentaires**, puis sur **Exécuter quand même**. Si vous voulez vérifier le fichier avant,
+   comparez son SHA-256 avec `SHA256SUMS.txt` sur la page de la version (dans PowerShell :
+   `Get-FileHash .\VaultMove-Setup-x.y.z.exe`).
+3. L’assistant de configuration a trois étapes.
+   - D’abord, vous choisissez le disque de sauvegarde. Prenez un disque USB ou un SSD externe. VaultMove reconnaît
+     le disque lui-même et pas sa lettre : il le retrouve même si Windows lui en donne une autre. Il refuse un disque
+     situé sur le même disque physique que vos fichiers, sauf si vous l’autorisez, car une seule panne ferait alors
+     perdre les deux copies.
+   - Ensuite, vous choisissez quoi sauvegarder, par exemple Documents et Images. Vous pourrez modifier la liste plus
      tard.
-   - **Libérer de l’espace ?** Laissez désactivé si vous hésitez. Vous pourrez l’activer plus tard (voir la
-     partie 3).
-4. Cliquez sur **Lancer la sauvegarde**. La première sauvegarde copie tout, elle prend donc du temps. Les suivantes
-   ne copient que ce qui a changé.
+   - La dernière étape demande s’il faut libérer de l’espace. Dans le doute, laissez désactivé ; vous pourrez
+     l’activer plus tard (partie 3).
+4. Cliquez sur **Lancer la sauvegarde**. La première sauvegarde copie tout, elle prend donc du temps. Ensuite,
+   VaultMove ne copie que ce qui a changé.
 
 ## 2. Au quotidien
 
-- VaultMove reste dans la **zone de notification** (près de l’horloge). Fermer la fenêtre ne l’arrête pas ;
-  utilisez **Quitter VaultMove** dans le menu de l’icône pour l’arrêter.
-- Il sauvegarde **toutes les heures** par défaut, et quand vous **branchez le disque de sauvegarde**. Cliquez sur
-  **Sauvegarder maintenant** (Ctrl+B) quand vous voulez.
-- Si le disque n’a pas été branché depuis 7 jours, une notification vous le rappelle.
-- Les sauvegardes se mettent en pause sur batterie sous 30 %, et tournent en priorité basse pour que le PC reste
-  réactif.
-- **Sauvegarder maintenant** peut aussi copier les fichiers ouverts dans d’autres programmes. Il demande alors
-  l’autorisation administrateur (un instantané Windows). Les sauvegardes planifiées ne demandent jamais rien : elles
-  passent les fichiers ouverts et réessaient plus tard.
-- Pour voir ce que ferait la prochaine sauvegarde sans rien changer, cliquez sur **Aperçu…** (Ctrl+P).
+VaultMove reste dans la zone de notification, près de l’horloge. Fermer la fenêtre ne l’arrête pas ; pour
+l’arrêter, faites un clic droit sur son icône et choisissez **Quitter VaultMove**.
 
-Sur le disque, votre sauvegarde est un dossier normal (`VaultMove\data\...`, avec les anciennes versions dans
-`VaultMove\_versions\`). Vous pouvez l’ouvrir avec l’Explorateur de fichiers, même sans VaultMove.
+Par défaut, il sauvegarde toutes les heures et chaque fois que vous branchez le disque de sauvegarde. Vous pouvez
+aussi cliquer sur **Sauvegarder maintenant** (Ctrl+B) quand vous voulez. Si le disque n’a pas été branché depuis
+7 jours, une notification vous le rappelle.
 
-Les **anciennes versions** sont gardées ainsi : toutes celles des dernières 24 heures, une par jour pendant un mois,
-puis une par semaine. La dernière copie de chaque fichier est toujours gardée. Vous pouvez limiter leur durée dans
-les Réglages.
+Sur un portable, les sauvegardes se mettent en pause quand la batterie descend sous 30 %. Elles tournent aussi en
+priorité basse, pour que le PC reste réactif pendant ce temps.
+
+**Sauvegarder maintenant** peut copier les fichiers ouverts dans d’autres programmes. Pour ça, VaultMove prend un
+instantané Windows, qui demande l’autorisation administrateur : Windows vous la demande d’abord. Les sauvegardes
+planifiées ne demandent jamais rien : elles passent les fichiers ouverts et réessaient la fois suivante.
+
+Pour voir ce que ferait la prochaine sauvegarde sans rien changer, cliquez sur **Aperçu…** (Ctrl+P).
+
+Sur le disque, la sauvegarde est un dossier ordinaire : les fichiers actuels sont dans `VaultMove\data\...` et les
+anciennes versions dans `VaultMove\_versions\`. L’Explorateur de fichiers peut l’ouvrir, que VaultMove soit installé
+ou non.
+
+VaultMove garde toutes les versions des dernières 24 heures, puis une par jour pendant un mois, puis une par
+semaine. Il garde toujours la dernière copie de chaque fichier. Si vous ne voulez pas garder les versions
+indéfiniment, fixez une limite dans les Réglages.
 
 ## 3. Libérer de l’espace
 
-Libérer de l’espace retire les originaux de votre PC une fois qu’ils sont en sécurité sur le disque de sauvegarde.
-Ensuite, **le disque de sauvegarde garde la seule copie** : prenez-le au sérieux et rangez le disque en lieu sûr.
+Libérer de l’espace retire les originaux de votre PC une fois qu’ils sont en sécurité sur le disque de sauvegarde. À
+partir de là, le disque garde la seule copie de ces fichiers : rangez-le en lieu sûr et ne le reformatez pas.
 
-Pour l’activer, sur la page **Sauvegarde**, activez **Libérer de l’espace**, choisissez le nombre de jours,
-confirmez, et regardez l’**aperçu** : il liste chaque fichier qui serait retiré. Rien n’est retiré avant que vous
-l’ayez vu.
+Pour l’activer, allez sur la page Sauvegarde, activez **Libérer de l’espace**, choisissez le nombre de jours et
+confirmez. VaultMove affiche alors un aperçu de chaque fichier qu’il retirerait, et ne retire rien avant que vous
+ayez vu cette liste.
 
 Un fichier n’est retiré que si tout ceci est vrai :
 
 - il n’a pas changé depuis le nombre de jours choisi ;
-- il a été sauvegardé lors d’une exécution **précédente** (la toute première sauvegarde ne libère donc jamais rien) ;
-- sa copie sur le disque est relue et correspond, et le fichier sur votre PC est relu et correspond, juste avant de
-  le retirer ;
-- ce n’est pas un lien, un fichier système ou en lecture seule, ni un fichier dans un dossier exclu, protégé ou
-  cloud (voir plus bas).
+- il a été sauvegardé lors d’une exécution précédente, ce qui veut dire que la toute première sauvegarde ne libère
+  jamais rien ;
+- juste avant de le retirer, VaultMove relit la copie sur le disque et le fichier sur votre PC, et les deux
+  correspondent ;
+- ce n’est pas un lien ni un fichier système ou en lecture seule, et il n’est pas dans un dossier exclu, protégé ou
+  cloud (voir la partie 4).
 
-Pendant la **première semaine**, les fichiers libérés vont dans la **Corbeille**, pour pouvoir revenir en arrière
-facilement. Vous pouvez changer ça dans Réglages → **Fichiers libérés**.
+Pendant la première semaine, les fichiers libérés vont dans la Corbeille, ce qui permet de rattraper facilement une
+erreur. Vous pouvez changer ça dans Réglages → **Fichiers libérés**.
 
 ## 4. Dossiers cloud (OneDrive, Dropbox…)
 
-Les dossiers synchronisés avec OneDrive, Dropbox, Google Drive, iCloud ou un autre service sont **sauvegardés comme
-les autres**. Par défaut, VaultMove **n’y libère jamais d’espace** : supprimer un fichier là le supprime aussi dans
-le cloud et sur vos autres appareils.
+VaultMove sauvegarde les dossiers synchronisés avec OneDrive, Dropbox, Google Drive, iCloud ou un autre service,
+comme n’importe quel autre dossier. Par défaut, il n’y libère pas d’espace, parce que supprimer un fichier là le
+supprime aussi dans le cloud et sur vos autres appareils.
 
-Si vous y tenez : Réglages → **Dossiers cloud (OneDrive…)** → **Sauvegarder et libérer de l’espace (supprime aussi
-du cloud)**. VaultMove vous demande d’abord de confirmer. Même alors, les fichiers uniquement en ligne (pas
-téléchargés sur ce PC) ne sont jamais touchés. La liste des dossiers de la page Sauvegarde indique le réglage
-appliqué à chaque dossier cloud.
+Si vous le voulez quand même, allez dans Réglages → **Dossiers cloud (OneDrive…)** et choisissez **Sauvegarder et
+libérer de l’espace (supprime aussi du cloud)**. VaultMove vous demande d’abord de confirmer. Même dans ce cas, il ne
+touche jamais aux fichiers uniquement en ligne, qui ne sont pas téléchargés sur ce PC. La liste des dossiers de la
+page Sauvegarde indique le réglage utilisé par chaque dossier cloud.
 
 ## 5. Restaurer des fichiers
 
-Ouvrez **Parcourir et restaurer** (Ctrl+2).
+Ouvrez **Parcourir et restaurer** (Ctrl+2). Choisissez un dossier en haut à droite, puis une date sur la frise à
+droite (les flèches haut et bas du clavier marchent aussi). La liste montre alors le dossier tel qu’il était à ce
+moment-là.
 
-- Choisissez un dossier en haut à droite, puis une date sur la **frise** à droite (ou avec les flèches haut et bas).
-  La liste montre le dossier tel qu’il était à ce moment-là.
-- Chaque fichier a un état : **Sur ce PC**, seulement sur le disque de sauvegarde (par exemple après Libérer de
-  l’espace), ou ancienne version.
-- Sélectionnez des fichiers ou des dossiers, puis :
-  - **Restaurer** (Ctrl+R) les remet à leur place ;
-  - **Restaurer vers…** (Ctrl+Maj+R) vous laisse choisir un autre dossier ;
-  - ou faites-les glisser vers l’Explorateur (c’est toujours une copie, jamais un déplacement).
-- La restauration n’écrase jamais rien : si un fichier du même nom existe, le fichier restauré est enregistré sous
-  `nom.restored.ext`. Chaque fichier restauré est vérifié par rapport à la sauvegarde.
-- **Rechercher dans toutes les versions** (Ctrl+F) trouve un fichier par son nom dans toutes les sauvegardes.
-- **Où est-il ?** (Ctrl+I) montre l’historique d’un fichier : quand il a été copié, modifié, libéré ou restauré.
+Chaque fichier a un état. « Sur ce PC » veut dire qu’il est encore sur votre ordinateur. Les autres sont seulement
+sur le disque de sauvegarde (par exemple après Libérer de l’espace) ou sont d’anciennes versions.
+
+Sélectionnez des fichiers ou des dossiers, puis cliquez sur **Restaurer** (Ctrl+R) pour les remettre à leur place,
+ou sur **Restaurer vers…** (Ctrl+Maj+R) pour choisir un autre dossier. Vous pouvez aussi les faire glisser vers
+l’Explorateur : ça fait toujours une copie, jamais un déplacement hors de la sauvegarde.
+
+Une restauration n’écrase jamais rien. Si un fichier du même nom existe déjà, VaultMove enregistre le fichier
+restauré sous `nom.restored.ext`. Il vérifie chaque fichier restauré par rapport à la sauvegarde.
+
+Pour trouver un fichier par son nom dans toutes les sauvegardes, utilisez **Rechercher dans toutes les versions**
+(Ctrl+F). Pour voir l’historique d’un fichier (quand il a été copié, modifié, libéré ou restauré), sélectionnez-le
+et cliquez sur **Où est-il ?** (Ctrl+I).
 
 ## 6. Mises à jour
 
-- **Réglages → Rechercher des mises à jour…** cherche une nouvelle version sur GitHub. S’il y en a une, vous voyez
-  les nouveautés, puis **Télécharger et installer** la télécharge, la compare à sa somme de contrôle SHA-256 publiée
-  et met VaultMove à jour sur place. Vos réglages et vos sauvegardes sont conservés. La mise à jour ne s’installe pas
-  pendant une sauvegarde.
-- **Rechercher les mises à jour automatiquement** (Réglages, désactivé par défaut, à partir de la version 1.2.0) :
-  VaultMove vérifie une fois par jour. Quand une nouvelle version existe, vous recevez une notification et un bandeau
-  s’affiche en haut de la fenêtre avec un bouton **Mettre à jour**, qui ouvre la même fenêtre. Rien n’est téléchargé
-  avant que vous cliquiez sur **Télécharger et installer**.
-- Ce sont les seuls moments où VaultMove utilise Internet. Il ne contacte que
-  `api.github.com/repos/12isk/VaultMove` et les téléchargements des versions de ce projet, et n’envoie aucune donnée
-  personnelle.
+Dans les Réglages, **Rechercher des mises à jour…** cherche une nouvelle version sur GitHub. S’il y en a une, il
+affiche les nouveautés. **Télécharger et installer** la télécharge, la compare à la somme de contrôle publiée avec
+la version, puis met VaultMove à jour sur place. Vous gardez vos réglages et vos sauvegardes. La mise à jour ne
+s’installe pas pendant une sauvegarde.
+
+Depuis la version 1.2.0, les Réglages ont aussi **Rechercher les mises à jour automatiquement**, désactivé tant que
+vous ne l’activez pas. Une fois activé, VaultMove vérifie une fois par jour. Quand une nouvelle version sort, vous
+recevez une notification et un bandeau s’affiche en haut de la fenêtre. Son bouton **Mettre à jour** ouvre la même
+fenêtre, et rien n’est téléchargé avant que vous cliquiez sur **Télécharger et installer**.
+
+Ce sont les seuls moments où VaultMove va sur Internet. Il ne contacte que `api.github.com/repos/12isk/VaultMove` et
+les téléchargements des versions de ce projet, et n’envoie aucune donnée personnelle.
 
 ## 7. Réglages utiles
 
@@ -126,23 +136,23 @@ Ouvrez les Réglages avec l’icône d’engrenage ou Ctrl+, (Ctrl+virgule).
 
 | Réglage | Effet |
 |---|---|
-| Sauvegarder | Fréquence : de toutes les 15 minutes à une fois par jour (par défaut : toutes les heures). |
-| Sauvegarder quand le disque de sauvegarde est branché | Lance une sauvegarde quand vous branchez le disque. |
-| Lancer VaultMove avec Windows | Le démarre dans la zone de notification à l’ouverture de session. |
+| Sauvegarder | La fréquence des sauvegardes, de toutes les 15 minutes à une fois par jour. Par défaut, toutes les heures. |
+| Sauvegarder quand le disque de sauvegarde est branché | Lance une sauvegarde dès que vous branchez le disque. |
+| Lancer VaultMove avec Windows | Démarre VaultMove dans la zone de notification à l’ouverture de session. |
 | Pause sur batterie en dessous de | Saute les sauvegardes quand la batterie est faible (30 % par défaut). |
-| Fichiers ouverts | Permet à Sauvegarder maintenant de copier les fichiers ouverts (demande l’autorisation administrateur). |
-| Garder les anciennes versions | Toujours (avec espacement dans le temps), ou de 1 an à 1 mois. |
-| Fichiers libérés | Corbeille pendant la première semaine (par défaut), toujours, ou suppression définitive. |
+| Fichiers ouverts | Permet à Sauvegarder maintenant de copier les fichiers ouverts. Windows demande l’autorisation administrateur à chaque fois. |
+| Garder les anciennes versions | Toujours (en gardant moins de versions à mesure qu’elles vieillissent), ou une limite de 1 an à 1 mois. |
+| Fichiers libérés | Corbeille pendant la première semaine (par défaut), toujours la Corbeille, ou suppression définitive. |
 | Dossiers cloud (OneDrive…) | Sauvegarder seulement (par défaut), ou aussi libérer de l’espace. Voir la partie 4. |
-| Langue | Comme Windows, anglais ou français (après un redémarrage). |
-| Ne jamais sauvegarder | Motifs à ignorer, un par ligne, comme `*.iso` ou `Projets/build/**`. |
-| Rechercher les mises à jour automatiquement | Vérification quotidienne, désactivée par défaut. Voir la partie 6. |
+| Langue | Comme Windows, anglais ou français. Le changement s’applique après un redémarrage. |
+| Ne jamais sauvegarder | Les motifs à ignorer, un par ligne, comme `*.iso` ou `Projets/build/**`. |
+| Rechercher les mises à jour automatiquement | Une vérification quotidienne des nouvelles versions, désactivée par défaut. Voir la partie 6. |
 
-Autres boutons : **Supprimer les anciennes versions…** (libère de la place sur le disque ; la dernière copie de
-chaque fichier est gardée), **Reconstruire l’index…** (si l’index de la sauvegarde est abîmé) et **Ouvrir le dossier
-des journaux**.
+Les Réglages ont aussi trois boutons. **Supprimer les anciennes versions…** libère de la place sur le disque, en
+gardant toujours la dernière copie de chaque fichier. **Reconstruire l’index…** sert quand l’index de la sauvegarde
+est abîmé. **Ouvrir le dossier des journaux** ouvre les journaux.
 
-Raccourcis clavier : appuyez sur **Ctrl+/** dans la fenêtre pour la liste complète.
+Pour les raccourcis clavier, appuyez sur Ctrl+/ dans la fenêtre principale.
 
 Plus de détails (en anglais) : [README](../README.md) · [Règles de sécurité](../SAFETY.md) ·
 [Nouveautés](../CHANGELOG.md)
