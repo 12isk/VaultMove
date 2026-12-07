@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.1
+
+* **Quieter look.** Blue now marks only the main button, backup progress, your selection and "Now" on the
+  timeline; folder icons and disk bars are grey.
+* **Status at a glance:** next to the backup status, a small mark shows a check when backed up, a ring that fills
+  during a backup, and a warning on errors, instead of the large app icon.
+* **Browse & Restore:** each file's status is a small coloured dot with plain text, and dates use one format
+  everywhere ("19 Oct 13:12", with the year only when it isn't this year).
+* **Smaller touches:** lighter page title, a bin icon for Free up space, both drive cards line up, and the update
+  banner is a plain card.
+* **Website:** new layout, shorter text in English and French, and screenshots of the new look.
+
 ## 1.2.0
 
 * **New version notice (opt-in).** New setting *Check for updates automatically* in Settings, **off by default**.
