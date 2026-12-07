@@ -52,6 +52,12 @@ jobs:
           VAULTMOVE_REAL_RECYCLE: "1"
         run: python -m pytest -v --junitxml=test-results.xml
 
+      - name: Website screenshots (demo data, 2x, for website/assets/shots)
+        continue-on-error: true   # a problem here must never block a build or a release
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python tools/site_screenshots.py site-shots/shots
+
       - name: Performance test (200,000 files, incremental scan < 60 s)
         env:
           VAULTMOVE_PERF: "1"
@@ -150,6 +156,14 @@ jobs:
         with:
           name: screenshots
           path: screenshots/
+          if-no-files-found: warn
+
+      - name: Upload website screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-shots
+          path: site-shots/shots/
           if-no-files-found: warn
 
       - name: Upload test results
