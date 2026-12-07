@@ -56,13 +56,14 @@ def fmt_datetime(ts: float | None) -> str:
         return tr("Today") + t.strftime(" %H:%M")
     if t.date() == today - dt.timedelta(days=1):
         return tr("Yesterday") + t.strftime(" %H:%M")
-    return t.strftime("%Y-%m-%d %H:%M")
+    # Same day-month order as the timeline ("29 Nov 13:12"); the year only when it isn't this one.
+    return t.strftime("%d %b %H:%M" if t.year == today.year else "%d %b %Y %H:%M").lstrip("0")
 
 
 class Card(QFrame):
     """White rounded panel with a soft shadow (theme-aware)."""
 
-    def __init__(self, parent=None, shadow: bool = True, margins=(20, 18, 20, 18), spacing=10):
+    def __init__(self, parent=None, shadow: bool = True, margins=(20, 20, 20, 20), spacing=10):
         super().__init__(parent)
         self.setObjectName("Card")
         self._layout = QVBoxLayout(self)
@@ -431,19 +432,44 @@ class Collapsible(QWidget):
 
 
 class StatusBadge(QWidget):
-    """Big round status glyph next to the status title (painted, theme-aware)."""
+    """Round status mark next to the status title: a soft disc with one glyph, coloured only by meaning.
+
+    idle: check (success). running: a ring that fills with progress (accent). missing: drive (muted).
+    paused: clock (muted). error: exclamation mark (danger). The app logo stays in the top bar and tray.
+    """
+
+    _GLYPH = {"idle": ("check", "success"), "missing": ("drive", "subtext"), "paused": ("clock", "subtext"),
+              "error": ("alert", "danger")}
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.state = "idle"
         self.progress = None
-        self.setFixedSize(64, 64)
+        self.setFixedSize(48, 48)
 
     def set_state(self, state: str, progress: float | None = None):
         self.state, self.progress = state, progress
         self.update()
 
     def paintEvent(self, _e):
-        from .icon import paint_logo
+        from .symbols import render
         p = QPainter(self)
-        paint_logo(p, QRectF(0, 0, self.width(), self.height()), self.state, self.progress)
+        p.setRenderHint(QPainter.Antialiasing)
+        r = QRectF(2, 2, self.width() - 4, self.height() - 4)
+        if self.state == "running":
+            p.setPen(QPen(theme.color("track"), 3))
+            p.setBrush(Qt.NoBrush)
+            p.drawEllipse(r.adjusted(2, 2, -2, -2))
+            frac = 0.25 if self.progress is None else max(0.02, min(1.0, self.progress))
+            p.setPen(QPen(theme.color("accent"), 3, Qt.SolidLine, Qt.RoundCap))
+            p.drawArc(r.adjusted(2, 2, -2, -2), 90 * 16, int(-360 * frac * 16))
+            return
+        name, tone = self._GLYPH.get(self.state, self._GLYPH["idle"])
+        col = theme.color(tone)
+        soft = QColor(col)
+        soft.setAlpha(36 if theme.is_dark() else 26)
+        p.setPen(Qt.NoPen)
+        p.setBrush(soft)
+        p.drawEllipse(r)
+        g = 22
+        p.drawPixmap(int((self.width() - g) / 2), int((self.height() - g) / 2), render(name, g, col))

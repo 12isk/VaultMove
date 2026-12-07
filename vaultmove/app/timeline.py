@@ -107,8 +107,8 @@ class Timeline(QWidget):
         if d.date() == today - dt.timedelta(days=1):
             return tr("Yesterday") + d.strftime(" %H:%M")
         if d.year == today.year:
-            return d.strftime("%d %b %H:%M")
-        return d.strftime("%d %b %Y")
+            return d.strftime("%d %b %H:%M").lstrip("0")
+        return d.strftime("%d %b %Y").lstrip("0")
 
     # ------------------------------------------------------------------ geometry
 
@@ -152,7 +152,8 @@ class Timeline(QWidget):
             p.drawEllipse(QRectF(x - 3, y - 3, 6, 6))
             if abs(y - last_label_y) >= fm.height() + 4 and abs(y - self._marker) > fm.height():
                 p.setPen(sub)
-                txt = self.label_for(tm) if tm == NOW else dt.datetime.fromtimestamp(tm).strftime("%d %b")
+                day = dt.datetime.fromtimestamp(tm).strftime("%d %b").lstrip("0")
+                txt = self.label_for(tm) if tm == NOW else day
                 p.drawText(QRectF(0, y - fm.height() / 2, x - 12, fm.height()), Qt.AlignRight | Qt.AlignVCenter,
                            txt)
                 last_label_y = y

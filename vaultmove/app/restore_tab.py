@@ -43,7 +43,7 @@ class FileModel(QAbstractTableModel):
         self._cols = [tr("Name"), tr("Status"), tr("Size"), tr("Modified")]
 
     def refresh_icons(self):
-        self._dir_icon = symbol("folder", 16, "accent")
+        self._dir_icon = symbol("folder", 16, "subtext")
         self._file_icon = symbol("doc", 16, "subtext")
 
     def set_rows(self, rows: list[dict]):
@@ -143,24 +143,24 @@ class BadgeDelegate(QStyledItemDelegate):
         style = opt.widget.style() if opt.widget else None
         if style:
             style.drawControl(QStyle.CE_ItemViewItem, opt, p, opt.widget)
-        bg, fg = {catalog.STATUS_LOCAL: ("badge_local_bg", "badge_local_fg"),
-                  catalog.STATUS_VAULT_ONLY: ("badge_vault_bg", "badge_vault_fg")}.get(
-            status, ("badge_old_bg", "badge_old_fg"))
+        # A small dot coloured by meaning, then the status in quiet text: every row carries a status,
+        # so a filled tag on each one would only add noise.
+        dot = {catalog.STATUS_LOCAL: "badge_local_fg", catalog.STATUS_VAULT_ONLY: "badge_vault_fg"}.get(
+            status, "badge_old_fg")
         f = opt.font
-        f.setPixelSize(11)
-        f.setWeight(f.Weight.DemiBold)
+        f.setPixelSize(12)
         p.save()
         p.setFont(f)
         fm = p.fontMetrics()
-        w = fm.horizontalAdvance(text) + 14
-        h = fm.height() + 4
-        r = QRectF(opt.rect.x() + 4, opt.rect.y() + (opt.rect.height() - h) / 2, w, h)
+        x = opt.rect.x() + 4
+        cy = opt.rect.y() + opt.rect.height() / 2
         p.setRenderHint(QPainter.Antialiasing)
         p.setPen(Qt.NoPen)
-        p.setBrush(theme.color(bg))
-        p.drawRoundedRect(r, 6, 6)   # tag / badge radius
-        p.setPen(theme.color(fg))
-        p.drawText(r, Qt.AlignCenter, text)
+        p.setBrush(theme.color(dot))
+        p.drawEllipse(QRectF(x, cy - 3, 6, 6))
+        p.setPen(theme.color("subtext"))
+        p.drawText(QRectF(x + 14, opt.rect.y(), opt.rect.width() - 18, opt.rect.height()),
+                   Qt.AlignVCenter | Qt.AlignLeft, fm.elidedText(text, Qt.ElideRight, opt.rect.width() - 18))
         p.restore()
 
 
@@ -275,7 +275,7 @@ class RestoreTab(QWidget):
         cur = self.source_id
         self.source.clear()
         for s in self.ctrl.cfg.sources:
-            self.source.addItem(symbol("folder", 16, "accent"), os.path.basename(s.path) or s.path, s.id)
+            self.source.addItem(symbol("folder", 16, "subtext"), os.path.basename(s.path) or s.path, s.id)
         if cur:
             i = self.source.findData(cur)
             if i >= 0:

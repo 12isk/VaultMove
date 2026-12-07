@@ -20,11 +20,11 @@ from .widgets import (Card, Collapsible, EmptyState, StatusBadge, Switch, hbox, 
 
 
 def header(symbol_name: str, text: str) -> QHBoxLayout:
-    """Card title with a small monoline symbol (icon-to-label gap 6 px)."""
+    """Card title with a small monoline symbol (icon-to-label gap 8 px)."""
     from . import theme
     ic = QLabel()
     ic.setPixmap(render_symbol(symbol_name, 16, theme.color("subtext")))
-    return hbox(ic, label(text, "H2"), None, spacing=6)
+    return hbox(ic, label(text, "H2"), None, spacing=8)
 
 
 class BackupTab(QScrollArea):
@@ -57,13 +57,13 @@ class BackupTab(QScrollArea):
         inner.setObjectName("Page")
         self._outer.addWidget(inner)
         v = QVBoxLayout(inner)
-        v.setContentsMargins(2, 6, 2, 6)
+        v.setContentsMargins(0, 4, 0, 4)
         v.setSpacing(16)
 
         # ---------------------------------------------------------- status card
-        self.status_card = Card(margins=(22, 20, 22, 20))
+        self.status_card = Card(margins=(24, 20, 24, 20))
         row = QHBoxLayout()
-        row.setSpacing(18)
+        row.setSpacing(16)
         self.badge = StatusBadge()
         col = QVBoxLayout()
         col.setSpacing(4)
@@ -111,7 +111,7 @@ class BackupTab(QScrollArea):
         self.pc_card = Card()
         self.pc_card.add(header("laptop", tr("This PC")))
         self.pc_box = QVBoxLayout()
-        self.pc_box.setSpacing(6)
+        self.pc_box.setSpacing(10)   # same as the card spacing, so both drive cards line up
         self.pc_card.add(self.pc_box)
         self.pc_card.layout().addStretch(1)
         self._pc_rows: list = []
@@ -135,7 +135,7 @@ class BackupTab(QScrollArea):
         v.addLayout(mid)
 
         self.free_card = Card()
-        self.free_card.add(header("restore", tr("Free up space")))
+        self.free_card.add(header("bin", tr("Free up space")))
         self.sw_offload = Switch(accessible_name=tr("Free up space on this PC"))
         self.lb_off_a = label(tr("Remove originals not changed for"))
         self.spin_days = QSpinBox()
@@ -143,7 +143,7 @@ class BackupTab(QScrollArea):
         self.spin_days.setSuffix(" " + tr("days"))
         self.spin_days.setAccessibleName(tr("Days before freeing space"))
         self.spin_days.setObjectName("Days")   # wider min-width in the theme: fits "3650 days"
-        self.free_card.add(hbox(self.sw_offload, 6, self.lb_off_a, self.spin_days, None))
+        self.free_card.add(hbox(self.sw_offload, 4, self.lb_off_a, self.spin_days, None))
         self.lb_off_info = label("", "Subtle", wrap=True)
         self.btn_off_preview = QPushButton(tr("Preview…"))
         row_info = hbox(self.lb_off_info, self.btn_off_preview, spacing=16)
@@ -178,7 +178,7 @@ class BackupTab(QScrollArea):
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(2000)
         self.log.setAccessibleName(tr("Activity log"))
-        log_card = Card(shadow=False, margins=(16, 10, 16, 12))
+        log_card = Card(shadow=False, margins=(16, 12, 16, 12))
         self.collapsible = Collapsible(tr("Activity log"), self.log, expanded_height=220)
         log_card.add(self.collapsible)
         v.addWidget(log_card)
@@ -264,7 +264,7 @@ class BackupTab(QScrollArea):
         # Folders
         sel = self.list.currentRow()
         self.list.clear()
-        icon = symbol("folder", 16, "accent")
+        icon = symbol("folder", 16, "subtext")
         cloud_roots = fsutil.cloud_sync_roots()
         for s in c.sources:
             ok = os.path.isdir(s.path)

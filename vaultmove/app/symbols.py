@@ -14,7 +14,7 @@ from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPainterPath, QPen, Q
 from . import theme
 
 NAMES = ("search", "gear", "plus", "minus", "back", "clock", "restore", "folder", "keyboard", "drive",
-         "laptop", "stop", "eye", "close", "check")
+         "laptop", "stop", "eye", "close", "check", "bin", "alert")
 
 
 def _draw(p: QPainter, name: str, s: float):
@@ -102,6 +102,21 @@ def _draw(p: QPainter, name: str, s: float):
         p.drawLine(QPointF(s * 0.08, s * 0.74), QPointF(s * 0.92, s * 0.74))
     elif name == "stop":
         p.drawRoundedRect(QRectF(s * 0.28, s * 0.28, s * 0.44, s * 0.44), s * 0.06, s * 0.06)
+    elif name == "bin":
+        p.drawLine(QPointF(s * 0.16, s * 0.26), QPointF(s * 0.84, s * 0.26))
+        lid = QPainterPath(QPointF(s * 0.38, s * 0.26))
+        lid.lineTo(QPointF(s * 0.38, s * 0.14))
+        lid.lineTo(QPointF(s * 0.62, s * 0.14))
+        lid.lineTo(QPointF(s * 0.62, s * 0.26))
+        p.drawPath(lid)
+        body = QPainterPath(QPointF(s * 0.24, s * 0.26))
+        body.lineTo(QPointF(s * 0.3, s * 0.88))
+        body.lineTo(QPointF(s * 0.7, s * 0.88))
+        body.lineTo(QPointF(s * 0.76, s * 0.26))
+        p.drawPath(body)
+    elif name == "alert":
+        p.drawLine(QPointF(c, s * 0.22), QPointF(c, s * 0.58))
+        p.drawPoint(QPointF(c, s * 0.78))
     elif name == "eye":
         path = QPainterPath(QPointF(s * 0.08, c))
         path.quadTo(QPointF(c, s * 0.12), QPointF(s * 0.92, c))

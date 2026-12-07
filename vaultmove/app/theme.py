@@ -25,7 +25,7 @@ LIGHT = {
     "button": "#ffffff", "accent": "#007aff", "accent_hover": "#0066d6", "accent_pressed": "#0058b8",
     "accent_disabled": "#a9cdfa", "accent_soft": "rgba(0,122,255,0.10)",
     "selection": "rgba(0,122,255,0.14)", "segment_bg": "rgba(0,0,0,0.06)", "track": "#e5e5ea",
-    "scroll": "rgba(0,0,0,0.22)", "disabled": "#aeaeb2",
+    "scroll": "rgba(0,0,0,0.22)", "disabled": "#aeaeb2", "meter": "#8e8e93",
     "danger": "#ff3b30", "success": "#34c759", "warning": "#c76f00",
     "badge_local_bg": "rgba(52,199,89,0.14)", "badge_local_fg": "#1d7a37",
     "badge_vault_bg": "rgba(0,122,255,0.12)", "badge_vault_fg": "#0058b8",
@@ -41,7 +41,7 @@ DARK = {
     "button": "#3a3a3c", "accent": "#0a84ff", "accent_hover": "#409cff", "accent_pressed": "#0a6fd6",
     "accent_disabled": "#1d4f86", "accent_soft": "rgba(10,132,255,0.18)",
     "selection": "rgba(10,132,255,0.32)", "segment_bg": "rgba(255,255,255,0.07)", "track": "#3a3a3c",
-    "scroll": "rgba(255,255,255,0.25)", "disabled": "#636366",
+    "scroll": "rgba(255,255,255,0.25)", "disabled": "#636366", "meter": "#8e8e93",
     "danger": "#ff453a", "success": "#30d158", "warning": "#ff9f0a",
     "badge_local_bg": "rgba(48,209,88,0.18)", "badge_local_fg": "#5fe07c",
     "badge_vault_bg": "rgba(10,132,255,0.24)", "badge_vault_fg": "#6cb4ff",
@@ -49,7 +49,7 @@ DARK = {
     "toast_bg": "rgba(58,58,60,0.96)", "toast_fg": "#f5f5f7", "kbd_bg": "rgba(128,128,128,0.22)",
 }
 
-# Apple type scale (px): Large Title 26 bold, Title 3 15 semibold, Body 13, Callout 12, Caption 11.
+# Type scale (px): Title 24 semibold, Title 3 15 semibold, Body 13, Callout 12, Caption 11.
 QSS = Template("""
 QWidget { color: $text; font-family: "$font"; font-size: 13px; }
 QMainWindow, QDialog, QWidget#Page, QScrollArea, QScrollArea > QWidget > QWidget#Page { background: $bg; }
@@ -58,10 +58,10 @@ QWidget#TopBar { background: $bar; border-bottom: 1px solid $edge; }
 QFrame#Card { background: $card; border: 1px solid $edge; border-radius: 14px; }
 QFrame#Panel { background: $card; border: 1px solid $edge_strong; border-radius: 18px; }
 QFrame#ActionBar { background: $card; border: 1px solid $edge_strong; border-radius: 14px; }
-QFrame#Banner { background: $accent_soft; border: 1px solid $edge; border-radius: 14px; }
+QFrame#Banner { background: $card; border: 1px solid $edge_strong; border-radius: 14px; }
 QFrame#DropTarget { background: $accent_soft; border: 2px dashed $accent; border-radius: 14px; }
 QLabel { background: transparent; }
-QLabel#Title { font-size: 26px; font-weight: 700; }
+QLabel#Title { font-size: 24px; font-weight: 600; }
 QLabel#Title1 { font-size: 22px; font-weight: 400; }
 QLabel#H2 { font-size: 15px; font-weight: 600; }
 QLabel#AppName { font-size: 15px; font-weight: 600; }
@@ -120,12 +120,12 @@ QListWidget::item:selected, QTreeView::item:selected { background: $selection; c
 QListWidget::item:hover, QTreeView::item:hover { background: $hover; }
 QHeaderView { background: transparent; }
 QHeaderView::section { background: transparent; color: $subtext; border: none; border-bottom: 1px solid $edge;
-                       padding: 6px 4px; font-weight: 600; font-size: 11px; }
+                       padding: 6px 4px; font-weight: 400; font-size: 12px; }
 
 QProgressBar { background: $track; border: none; border-radius: 3px; max-height: 6px; min-height: 6px; }
 QProgressBar::chunk { background: $accent; border-radius: 3px; }
 QProgressBar#Thin { max-height: 4px; min-height: 4px; border-radius: 2px; }
-QProgressBar#Thin::chunk { border-radius: 2px; }
+QProgressBar#Thin::chunk { background: $meter; border-radius: 2px; }
 
 QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
 QScrollBar::handle:vertical { background: $scroll; border-radius: 3px; min-height: 30px; }
