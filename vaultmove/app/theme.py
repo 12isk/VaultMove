@@ -63,6 +63,15 @@ QFrame#DropTarget { background: $accent_soft; border: 2px dashed $accent; border
 QLabel { background: transparent; }
 QLabel#Title { font-size: 24px; font-weight: 600; }
 QLabel#Title1 { font-size: 22px; font-weight: 400; }
+QLabel#PageTitle { font-size: 20px; font-weight: 600; }
+QWidget#Sidebar { background: $bar; border-right: 1px solid $edge; }
+QWidget#Footer { background: $bg; border-top: 1px solid $edge; }
+QFrame#Separator { background: $edge; border: none; }
+QPushButton#NavItem { background: transparent; border: 1px solid transparent; border-radius: 8px; text-align: left;
+                      padding: 0 8px; min-height: 32px; max-height: 32px; color: $text; }
+QPushButton#NavItem:hover { background: $hover; }
+QPushButton#NavItem:checked { background: $pressed; border-color: $edge; }
+QPushButton#NavItem:focus { border: 1px solid $accent; }
 QLabel#H2 { font-size: 15px; font-weight: 600; }
 QLabel#AppName { font-size: 15px; font-weight: 600; }
 QLabel#Subtle { color: $subtext; font-size: 12px; }

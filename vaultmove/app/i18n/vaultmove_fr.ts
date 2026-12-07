@@ -516,8 +516,8 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>Réglages</translation>
     </message>
     <message>
-        <source>Back up:</source>
-        <translation>Sauvegarder :</translation>
+        <source>Automatic backup</source>
+        <translation>Sauvegarde automatique</translation>
     </message>
     <message>
         <source>Back up when the backup drive is connected</source>
@@ -536,28 +536,20 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>Seuil de batterie</translation>
     </message>
     <message>
-        <source>Power:</source>
-        <translation>Alimentation :</translation>
+        <source>Run at low priority</source>
+        <translation>Priorité basse</translation>
     </message>
     <message>
-        <source>Run at low priority so the PC stays responsive</source>
-        <translation>Tourner en basse priorité pour que le PC reste réactif</translation>
+        <source>Copy files that are open</source>
+        <translation>Copier les fichiers ouverts</translation>
     </message>
     <message>
-        <source>Copy files that are open (asks for administrator permission on Back Up Now)</source>
-        <translation>Copier les fichiers ouverts (demande l’autorisation administrateur lors de Sauvegarder maintenant)</translation>
+        <source>Keep older versions</source>
+        <translation>Garder les anciennes versions</translation>
     </message>
     <message>
-        <source>Open files:</source>
-        <translation>Fichiers ouverts :</translation>
-    </message>
-    <message>
-        <source>Keep older versions:</source>
-        <translation>Garder les anciennes versions :</translation>
-    </message>
-    <message>
-        <source>Freed files:</source>
-        <translation>Fichiers libérés :</translation>
+        <source>Freed files</source>
+        <translation>Fichiers libérés</translation>
     </message>
     <message>
         <source>Back up only, never free space</source>
@@ -572,24 +564,16 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>Dossiers cloud</translation>
     </message>
     <message>
-        <source>Cloud folders (OneDrive…):</source>
-        <translation>Dossiers cloud (OneDrive…) :</translation>
-    </message>
-    <message>
         <source>Same as Windows</source>
         <translation>Comme Windows</translation>
     </message>
     <message>
-        <source>Language:</source>
-        <translation>Langue :</translation>
+        <source>Language</source>
+        <translation>Langue</translation>
     </message>
     <message>
-        <source>Allow a backup drive on the same disk as my files (not recommended)</source>
-        <translation>Autoriser une sauvegarde sur le même disque que mes fichiers (déconseillé)</translation>
-    </message>
-    <message>
-        <source>Safety:</source>
-        <translation>Sécurité :</translation>
+        <source>Allow a backup drive on the same disk as my files</source>
+        <translation>Autoriser un disque de sauvegarde sur le même disque que mes fichiers</translation>
     </message>
     <message>
         <source>Exclusions</source>
@@ -616,8 +600,16 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>Se connecte à GitHub uniquement quand vous cliquez</translation>
     </message>
     <message>
-        <source>Check for updates automatically (once a day; nothing is downloaded without your click)</source>
-        <translation>Rechercher les mises à jour automatiquement (une fois par jour ; rien n’est téléchargé sans votre clic)</translation>
+        <source>Check for updates automatically</source>
+        <translation>Rechercher les mises à jour automatiquement</translation>
+    </message>
+    <message>
+        <source>Hide sidebar</source>
+        <translation>Masquer la barre latérale</translation>
+    </message>
+    <message>
+        <source>Show sidebar</source>
+        <translation>Afficher la barre latérale</translation>
     </message>
     <message>
         <source>Freeing space in a OneDrive (or other cloud-synced) folder also deletes the file from OneDrive online and from every other device synced to it. The copy on your backup drive becomes the only one.
@@ -682,8 +674,24 @@ La copie la plus récente de chaque fichier est toujours conservée.</translatio
         <translation>Une sauvegarde est en cours. Réessayez quand elle sera terminée.</translation>
     </message>
     <message>
-        <source>Never back up (one pattern per line, e.g. *.iso or Projects/build/**):</source>
-        <translation>Ne jamais sauvegarder (un motif par ligne, p. ex. *.iso ou Projets/build/**) :</translation>
+        <source>General</source>
+        <translation>Général</translation>
+    </message>
+    <message>
+        <source>Schedule and power</source>
+        <translation>Planification et alimentation</translation>
+    </message>
+    <message>
+        <source>Backup</source>
+        <translation>Sauvegarde</translation>
+    </message>
+    <message>
+        <source>Updates</source>
+        <translation>Mises à jour</translation>
+    </message>
+    <message>
+        <source>Maintenance</source>
+        <translation>Maintenance</translation>
     </message>
     <message>
         <source>A backup on the same disk as your files does not protect you if that disk fails, and VaultMove will never free up space on it. Allow it anyway?</source>
@@ -738,8 +746,64 @@ La copie la plus récente de chaque fichier est toujours conservée.</translatio
         <translation>%1 fichiers</translation>
     </message>
     <message>
-        <source>VaultMove version %1</source>
-        <translation>VaultMove version %1</translation>
+        <source>Used after VaultMove restarts</source>
+        <translation>Appliquée au prochain démarrage de VaultMove</translation>
+    </message>
+    <message>
+        <source>Keeps the PC responsive during a backup</source>
+        <translation>Le PC reste réactif pendant une sauvegarde</translation>
+    </message>
+    <message>
+        <source>Asks for administrator permission when you click Back Up Now</source>
+        <translation>Demande l’autorisation administrateur quand vous cliquez sur Sauvegarder maintenant</translation>
+    </message>
+    <message>
+        <source>Never back up</source>
+        <translation>Ne jamais sauvegarder</translation>
+    </message>
+    <message>
+        <source>One pattern per line, for example *.iso or Projects/build/**</source>
+        <translation>Un motif par ligne, par exemple *.iso ou Projects/build/**</translation>
+    </message>
+    <message>
+        <source>Not recommended: it won’t protect you if that disk fails</source>
+        <translation>Déconseillé : cela ne vous protège pas si ce disque tombe en panne</translation>
+    </message>
+    <message>
+        <source>Cloud folders (OneDrive…)</source>
+        <translation>Dossiers cloud (OneDrive…)</translation>
+    </message>
+    <message>
+        <source>Freeing space there also deletes the file from the cloud and your other devices</source>
+        <translation>Y libérer de l’espace supprime aussi le fichier du cloud et de vos autres appareils</translation>
+    </message>
+    <message>
+        <source>Once a day. Nothing is downloaded without your click</source>
+        <translation>Une fois par jour. Rien n’est téléchargé sans votre clic</translation>
+    </message>
+    <message>
+        <source>Delete older versions</source>
+        <translation>Supprimer les anciennes versions</translation>
+    </message>
+    <message>
+        <source>Frees room on the backup drive. The latest copy of every file is kept</source>
+        <translation>Libère de la place sur le disque de sauvegarde. La dernière copie de chaque fichier est gardée</translation>
+    </message>
+    <message>
+        <source>Rebuild the index</source>
+        <translation>Reconstruire l’index</translation>
+    </message>
+    <message>
+        <source>Reads the whole backup drive again if the index is damaged</source>
+        <translation>Relit tout le disque de sauvegarde si l’index est endommagé</translation>
+    </message>
+    <message>
+        <source>Log files</source>
+        <translation>Fichiers journaux</translation>
+    </message>
+    <message>
+        <source>Useful to attach to a problem report</source>
+        <translation>Utiles à joindre à un signalement de problème</translation>
     </message>
     <message>
         <source>Recycle Bin</source>
@@ -758,12 +822,12 @@ La copie la plus récente de chaque fichier est toujours conservée.</translatio
         <translation>Index reconstruit : %1 fichiers, %2 anciennes versions.</translation>
     </message>
     <message>
-        <source>Preview done: %1 files (%2) would be freed now, %3 more (%4) after this backup.</source>
-        <translation>Aperçu terminé : %1 fichiers (%2) seraient libérés maintenant, %3 de plus (%4) après cette sauvegarde.</translation>
+        <source>VaultMove version %1</source>
+        <translation>VaultMove version %1</translation>
     </message>
     <message>
-        <source>General</source>
-        <translation>Général</translation>
+        <source>Preview done: %1 files (%2) would be freed now, %3 more (%4) after this backup.</source>
+        <translation>Aperçu terminé : %1 fichiers (%2) seraient libérés maintenant, %3 de plus (%4) après cette sauvegarde.</translation>
     </message>
     <message>
         <source>Back Up</source>

@@ -14,7 +14,7 @@ from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPainterPath, QPen, Q
 from . import theme
 
 NAMES = ("search", "gear", "plus", "minus", "back", "clock", "restore", "folder", "keyboard", "drive",
-         "laptop", "stop", "eye", "close", "check", "bin", "alert")
+         "laptop", "stop", "eye", "close", "check", "bin", "alert", "sidebar", "download", "wrench")
 
 
 def _draw(p: QPainter, name: str, s: float):
@@ -114,6 +114,19 @@ def _draw(p: QPainter, name: str, s: float):
         body.lineTo(QPointF(s * 0.7, s * 0.88))
         body.lineTo(QPointF(s * 0.76, s * 0.26))
         p.drawPath(body)
+    elif name == "sidebar":
+        p.drawRoundedRect(QRectF(s * 0.12, s * 0.2, s * 0.76, s * 0.6), s * 0.1, s * 0.1)
+        p.drawLine(QPointF(s * 0.4, s * 0.2), QPointF(s * 0.4, s * 0.8))
+    elif name == "download":
+        p.drawLine(QPointF(c, s * 0.14), QPointF(c, s * 0.62))
+        head = QPainterPath(QPointF(s * 0.3, s * 0.44))
+        head.lineTo(QPointF(c, s * 0.64))
+        head.lineTo(QPointF(s * 0.7, s * 0.44))
+        p.drawPath(head)
+        p.drawLine(QPointF(s * 0.18, s * 0.84), QPointF(s * 0.82, s * 0.84))
+    elif name == "wrench":
+        p.drawLine(QPointF(s * 0.18, s * 0.82), QPointF(s * 0.52, s * 0.48))
+        p.drawArc(QRectF(s * 0.46, s * 0.12, s * 0.42, s * 0.42), -135 * 16, 270 * 16)
     elif name == "alert":
         p.drawLine(QPointF(c, s * 0.22), QPointF(c, s * 0.58))
         p.drawPoint(QPointF(c, s * 0.78))

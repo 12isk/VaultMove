@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2
+
+* **Settings has a sidebar.** Pages for General, Schedule and power, Backup, Free up space, Updates and
+  Maintenance, each with short labels and a note under the ones that need it. Changes still apply only when you
+  click Save, and the warnings for cloud folders, a same-disk backup drive and language changes are unchanged.
+* **Collapsible:** the button at the top of the sidebar shrinks it to icons; it also does this by itself in a narrow
+  window. Ctrl+1 to Ctrl+6 jump between pages.
+
 ## 1.2.1
 
 * **Quieter look.** Blue now marks only the main button, backup progress, your selection and "Now" on the

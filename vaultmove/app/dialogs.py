@@ -6,16 +6,18 @@ import datetime as dt
 import os
 import time
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, QUrl
-from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout,
-                               QHeaderView, QInputDialog, QLabel, QMessageBox, QPlainTextEdit, QPushButton,
-                               QScrollArea, QSpinBox, QTableView, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSize, Qt, QUrl
+from PySide6.QtGui import QDesktopServices, QKeySequence, QShortcut
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFrame,
+                               QGridLayout, QHBoxLayout, QHeaderView, QInputDialog, QMessageBox,
+                               QPlainTextEdit, QPushButton, QScrollArea, QSpinBox, QStackedWidget, QTableView,
+                               QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from ..core import catalog, vault
 from .i18n import LANGUAGES, N_, tr
 from .screens import fit_to_screen
-from .widgets import Card, fmt_datetime, hbox, human_size, label, primary_button
+from .symbols import symbol
+from .widgets import Card, fmt_datetime, hbox, human_size, icon_button, label, primary_button
 from .workers import run_async
 
 
@@ -245,43 +247,32 @@ RECYCLE = (("auto", N_("Recycle Bin during the first week")), ("on", N_("Always 
 
 
 class SettingsDialog(QDialog):
+    """Settings in one window: a collapsible sidebar of pages on the left, Save / Cancel at the bottom.
+
+    Nothing is applied until Save, exactly as before; only the layout changed.
+    """
+
+    SIDEBAR_W, RAIL_W = 220, 56
+    AUTO_COLLAPSE_BELOW = 640   # window width (px) under which the sidebar shows icons only
+
     def __init__(self, ctrl, parent=None):
         super().__init__(parent)
         self.ctrl = ctrl
         c = ctrl.cfg
         self.setWindowTitle(tr("Settings"))
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 14)
-        outer.setSpacing(8)
-        # The body scrolls, so the dialog fits small or highly scaled screens; Save/Cancel stay visible.
-        scroll = QScrollArea(self)
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QScrollArea.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        body = QWidget()
-        body.setObjectName("Page")
-        scroll.setWidget(body)
-        outer.addWidget(scroll, 1)
-        v = QVBoxLayout(body)
-        v.setContentsMargins(20, 18, 20, 4)
-        v.setSpacing(12)
-        v.addWidget(label(tr("Settings"), "Title"))
-        card = Card(shadow=False)
-        form = QFormLayout()
-        form.setLabelAlignment(Qt.AlignRight)
-        form.setHorizontalSpacing(14)
-        form.setVerticalSpacing(10)
+        self._collapsed = False
+        self._manual = False          # once the user toggles, the width no longer decides
+
+        # ------------------------------------------------------------------ controls (same names as before)
         self.schedule = QComboBox()
         for m, t in SCHEDULES:
             self.schedule.addItem(tr(t), m)
         self.schedule.setCurrentIndex(max(0, self.schedule.findData(c.schedule_minutes)))
-        form.addRow(tr("Back up:"), self.schedule)
+        self.schedule.setAccessibleName(tr("Automatic backup"))
         self.plug = QCheckBox(tr("Back up when the backup drive is connected"))
         self.plug.setChecked(c.run_on_plug)
-        form.addRow("", self.plug)
         self.startup = QCheckBox(tr("Start VaultMove with Windows"))
         self.startup.setChecked(c.start_with_windows)
-        form.addRow("", self.startup)
         self.battery = QCheckBox(tr("Pause on battery below"))
         self.battery.setChecked(c.pause_on_battery)
         self.battery_pct = QSpinBox()
@@ -289,54 +280,40 @@ class SettingsDialog(QDialog):
         self.battery_pct.setSuffix(" %")
         self.battery_pct.setValue(c.battery_min_percent)
         self.battery_pct.setAccessibleName(tr("Battery threshold"))
-        w = QWidget()
-        w.setLayout(hbox(self.battery, self.battery_pct, None))
-        form.addRow(tr("Power:"), w)
-        self.lowprio = QCheckBox(tr("Run at low priority so the PC stays responsive"))
+        self.lowprio = QCheckBox(tr("Run at low priority"))
         self.lowprio.setChecked(c.low_priority)
-        form.addRow("", self.lowprio)
-        self.vss = QCheckBox(tr("Copy files that are open (asks for administrator permission on Back Up Now)"))
+        self.vss = QCheckBox(tr("Copy files that are open"))
         self.vss.setChecked(c.vss_enabled)
-        form.addRow(tr("Open files:"), self.vss)
         self.keep = QComboBox()
         for d, t in KEEP:
             self.keep.addItem(tr(t), d)
         self.keep.setCurrentIndex(max(0, self.keep.findData(c.keep_versions_days)))
-        form.addRow(tr("Keep older versions:"), self.keep)
+        self.keep.setAccessibleName(tr("Keep older versions"))
         self.recycle = QComboBox()
         for val, t in RECYCLE:
             self.recycle.addItem(tr(t), val)
         self.recycle.setCurrentIndex(max(0, self.recycle.findData(c.offload.recycle)))
-        form.addRow(tr("Freed files:"), self.recycle)
+        self.recycle.setAccessibleName(tr("Freed files"))
         self.cloud = QComboBox()
         self.cloud.addItem(tr("Back up only, never free space"), False)
         self.cloud.addItem(tr("Back up and free space (also deletes from the cloud)"), True)
         self.cloud.setCurrentIndex(1 if c.offload_cloud else 0)
         self.cloud.setAccessibleName(tr("Cloud folders"))
         self.cloud.currentIndexChanged.connect(self._cloud_changed)
-        form.addRow(tr("Cloud folders (OneDrive…):"), self.cloud)
         self.lang = QComboBox()
         self.lang.addItem(tr("Same as Windows"), "auto")
         for k, n in LANGUAGES.items():
             self.lang.addItem(n, k)
         self.lang.setCurrentIndex(max(0, self.lang.findData(c.language)))
-        form.addRow(tr("Language:"), self.lang)
-        self.same = QCheckBox(tr("Allow a backup drive on the same disk as my files (not recommended)"))
+        self.lang.setAccessibleName(tr("Language"))
+        self.same = QCheckBox(tr("Allow a backup drive on the same disk as my files"))
         self.same.setChecked(c.vault.allow_same_drive)
-        form.addRow(tr("Safety:"), self.same)
-        card.add(form)
-        v.addWidget(card)
-
-        v.addWidget(label(tr("Never back up (one pattern per line, e.g. *.iso or Projects/build/**):"), "Subtle"))
         self.excl = QPlainTextEdit("\n".join(c.excludes))
         self.excl.setAccessibleName(tr("Exclusions"))
-        self.excl.setMaximumHeight(110)
-        v.addWidget(self.excl)
-
+        self.excl.setFixedHeight(96)
         self.btn_prune = QPushButton(tr("Delete Old Versions…"))
         self.btn_rebuild = QPushButton(tr("Rebuild Index…"))
         self.btn_logs = QPushButton(tr("Open Log Folder"))
-        v.addLayout(hbox(self.btn_prune, self.btn_rebuild, self.btn_logs, None))
         self.btn_prune.clicked.connect(self._prune)
         self.btn_rebuild.clicked.connect(self._rebuild)
         self.btn_logs.clicked.connect(lambda: QDesktopServices.openUrl(
@@ -345,23 +322,201 @@ class SettingsDialog(QDialog):
         self.btn_update = QPushButton(tr("Check for Updates…"))
         self.btn_update.setToolTip(tr("Connects to GitHub only when you click"))
         self.btn_update.clicked.connect(self._updates)
-        self.auto_update = QCheckBox(tr("Check for updates automatically (once a day; nothing is downloaded "
-                                        "without your click)"))
+        self.auto_update = QCheckBox(tr("Check for updates automatically"))
         self.auto_update.setChecked(c.auto_update_check)
-        v.addWidget(self.auto_update)
-        v.addLayout(hbox(label(tr("VaultMove version %1").replace("%1", __version__), "Subtle"), None,
-                         self.btn_update))
-        v.addStretch(1)
+
+        # ------------------------------------------------------------------ pages
+        pages = [
+            ("gear", N_("General"), [[
+                self._row(tr("Language"), self.lang, tr("Used after VaultMove restarts")),
+                self._row(self.startup),
+            ]]),
+            ("clock", N_("Schedule and power"), [[
+                self._row(tr("Automatic backup"), self.schedule),
+                self._row(self.plug),
+            ], [
+                self._row(self.battery, self.battery_pct),
+                self._row(self.lowprio, None, tr("Keeps the PC responsive during a backup")),
+            ]]),
+            ("drive", N_("Backup"), [[
+                self._row(self.vss, None, tr("Asks for administrator permission when you click Back Up Now")),
+                self._row(tr("Keep older versions"), self.keep),
+            ], [
+                self._row(tr("Never back up"), None, tr("One pattern per line, for example *.iso or "
+                                                       "Projects/build/**"), below=self.excl),
+            ], [
+                self._row(self.same, None, tr("Not recommended: it won’t protect you if that disk fails")),
+            ]]),
+            ("bin", N_("Free up space"), [[
+                self._row(tr("Freed files"), self.recycle),
+                self._row(tr("Cloud folders (OneDrive…)"), self.cloud,
+                          tr("Freeing space there also deletes the file from the cloud and your other devices")),
+            ]]),
+            ("download", N_("Updates"), [[
+                self._row(self.auto_update, None, tr("Once a day. Nothing is downloaded without your click")),
+                self._row(tr("VaultMove version %1").replace("%1", __version__), self.btn_update),
+            ]]),
+            ("wrench", N_("Maintenance"), [[
+                self._row(tr("Delete older versions"), self.btn_prune,
+                          tr("Frees room on the backup drive. The latest copy of every file is kept")),
+                self._row(tr("Rebuild the index"), self.btn_rebuild,
+                          tr("Reads the whole backup drive again if the index is damaged")),
+                self._row(tr("Log files"), self.btn_logs, tr("Useful to attach to a problem report")),
+            ]]),
+        ]
+
+        # ------------------------------------------------------------------ sidebar
+        self.sidebar = QWidget(self)
+        self.sidebar.setObjectName("Sidebar")
+        self.sidebar.setAttribute(Qt.WA_StyledBackground, True)
+        sb = QVBoxLayout(self.sidebar)
+        sb.setContentsMargins(8, 12, 8, 12)
+        sb.setSpacing(2)
+        self.btn_collapse = icon_button("sidebar", tr("Hide sidebar"), self.sidebar)
+        self.btn_collapse.setFocusPolicy(Qt.TabFocus)   # focus ring for keyboard users, not on open
+        self.btn_collapse.clicked.connect(self._toggle_sidebar)
+        sb.addWidget(self.btn_collapse, 0, Qt.AlignLeft)
+        sb.addSpacing(8)
+        self.nav = QButtonGroup(self)
+        self.nav.setExclusive(True)
+        self.nav_buttons: list[QPushButton] = []
+        self.stack = QStackedWidget(self)
+        self.stack.setFocusPolicy(Qt.ClickFocus)
+        for i, (icon, title, sections) in enumerate(pages):
+            b = QPushButton(tr(title), self.sidebar)
+            b.setObjectName("NavItem")
+            b.setCheckable(True)
+            b.setCursor(Qt.PointingHandCursor)
+            b.setFocusPolicy(Qt.TabFocus)
+            b.setIcon(symbol(icon, 16, "subtext"))
+            b.setIconSize(QSize(16, 16))
+            b.setToolTip(tr(title))
+            b.setAccessibleName(tr(title))
+            b._title = tr(title)
+            b._symbol = icon
+            self.nav.addButton(b, i)
+            sb.addWidget(b)
+            self.nav_buttons.append(b)
+            self.stack.addWidget(self._page(tr(title), sections))
+        sb.addStretch(1)
+        self.nav.idClicked.connect(self.stack.setCurrentIndex)
+        self.nav_buttons[0].setChecked(True)
+        self.sidebar.setFixedWidth(self.SIDEBAR_W)
+
+        # ------------------------------------------------------------------ footer: Save / Cancel
+        footer = QWidget(self)
+        footer.setObjectName("Footer")
+        footer.setAttribute(Qt.WA_StyledBackground, True)
         bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+        save = bb.button(QDialogButtonBox.Save)
+        save.setObjectName("Primary")
+        save.setDefault(True)
         bb.accepted.connect(self._save)
         bb.rejected.connect(self.reject)
-        bbl = QHBoxLayout()
-        bbl.setContentsMargins(20, 0, 20, 0)
-        bbl.addWidget(bb)
-        outer.addLayout(bbl)
-        # Only the height scrolls: never narrower than the widest row.
-        self.setMinimumSize(body.minimumSizeHint().width() + scroll.verticalScrollBar().sizeHint().width() + 4, 360)
-        fit_to_screen(self, 740, 700, center=False)
+        fl = QHBoxLayout(footer)
+        fl.setContentsMargins(24, 12, 24, 12)
+        fl.addWidget(bb)
+
+        right = QVBoxLayout()
+        right.setContentsMargins(0, 0, 0, 0)
+        right.setSpacing(0)
+        right.addWidget(self.stack, 1)
+        right.addWidget(footer)
+        root = QHBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+        root.addWidget(self.sidebar)
+        root.addLayout(right, 1)
+        for i in range(min(len(pages), 9)):
+            QShortcut(QKeySequence(f"Ctrl+{i + 1}"), self, activated=lambda i=i: self.show_page(i))
+        self.setMinimumSize(560, 420)
+        fit_to_screen(self, 820, 600, center=False)
+
+    # ------------------------------------------------------------------ building blocks
+
+    def _row(self, title, control=None, caption: str | None = None, below: QWidget | None = None) -> QWidget:
+        """One settings row: a label (or a checkbox) on the left, its control on the right, a caption under it."""
+        w = QWidget()
+        w.setObjectName("Transparent")
+        g = QGridLayout(w)
+        g.setContentsMargins(0, 0, 0, 0)
+        g.setHorizontalSpacing(16)
+        g.setVerticalSpacing(4)
+        lead = label(title) if isinstance(title, str) else title
+        g.addWidget(lead, 0, 0, Qt.AlignVCenter)
+        if control is not None:
+            g.addWidget(control, 0, 1, Qt.AlignRight | Qt.AlignVCenter)
+            if isinstance(control, QComboBox):
+                control.setMinimumWidth(220)
+        g.setColumnStretch(0, 1)
+        row = 1
+        if caption:
+            cap = label(caption, "Subtle", wrap=True)
+            # Under a checkbox the caption lines up with its text, not with the box.
+            indent = 24 if isinstance(lead, QCheckBox) else 0
+            cap.setContentsMargins(indent, 0, 0, 0)
+            g.addWidget(cap, row, 0, 1, 2)
+            row += 1
+        if below is not None:
+            g.addWidget(below, row, 0, 1, 2)
+        return w
+
+    def _page(self, title: str, sections: list) -> QScrollArea:
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        body = QWidget()
+        body.setObjectName("Page")
+        scroll.setWidget(body)
+        v = QVBoxLayout(body)
+        v.setContentsMargins(32, 24, 32, 24)
+        v.setSpacing(16)
+        v.addWidget(label(title, "PageTitle"))
+        v.addSpacing(4)
+        for rows in sections:
+            card = Card(shadow=False, margins=(20, 16, 20, 16), spacing=12)
+            for i, r in enumerate(rows):
+                if i:
+                    sep = QFrame()
+                    sep.setObjectName("Separator")
+                    sep.setFixedHeight(1)
+                    card.add(sep)
+                card.add(r)
+            v.addWidget(card)
+        v.addStretch(1)
+        return scroll
+
+    def showEvent(self, e):  # noqa: N802
+        super().showEvent(e)
+        # Start on the page itself, so no focus ring is drawn until the user presses Tab.
+        self.stack.setFocus(Qt.OtherFocusReason)
+
+    def show_page(self, i: int):
+        self.nav_buttons[i].setChecked(True)
+        self.stack.setCurrentIndex(i)
+
+    # ------------------------------------------------------------------ collapsible sidebar
+
+    def _set_collapsed(self, on: bool):
+        if on == self._collapsed:
+            return
+        self._collapsed = on
+        self.sidebar.setFixedWidth(self.RAIL_W if on else self.SIDEBAR_W)
+        for b in self.nav_buttons:
+            b.setText("" if on else b._title)
+        tip = tr("Show sidebar") if on else tr("Hide sidebar")
+        self.btn_collapse.setToolTip(tip)
+        self.btn_collapse.setAccessibleName(tip)
+
+    def _toggle_sidebar(self):
+        self._manual = True
+        self._set_collapsed(not self._collapsed)
+
+    def resizeEvent(self, e):  # noqa: N802
+        super().resizeEvent(e)
+        if not self._manual:
+            self._set_collapsed(self.width() < self.AUTO_COLLAPSE_BELOW)
 
     def _save(self):
         c = self.ctrl.cfg
