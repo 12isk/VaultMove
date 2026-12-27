@@ -409,3 +409,8 @@ def test_the_folder_of_an_app_comes_from_its_uninstaller_and_removed_apps_are_dr
     assert f("", f'"{tmp_path}\\Gone\\Uninstall.exe" /S') is None
     assert f("", f'"{exe}" --uninstall-app-id=abc') is None, "a web page, not the browser"
     assert f("", "MsiExec.exe /X{1}") == "" and f("", "") == ""
+
+
+def test_nothing_outside_the_windows_drive_is_removed(pc):
+    m = pc.project()
+    assert pc.clean(m, drive="Q:\\").removed == 0 and os.path.exists(m)

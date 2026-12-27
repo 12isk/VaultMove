@@ -34,6 +34,13 @@ def no_real_cleanup(monkeypatch, tmp_path):
     """The weekly scan must never read (or clean) the real AppData during tests."""
     from vaultmove.core import cleanup, reclaim
     monkeypatch.setattr(reclaim, "scanner_path", lambda: None)
+    # Cleaning is limited to the Windows drive. CI keeps the test folders on another one.
+    real_clean = reclaim.clean
+
+    def clean(*args, **kw):
+        kw.setdefault("drive", os.path.splitdrive(str(tmp_path))[0] + "\\")
+        return real_clean(*args, **kw)
+    monkeypatch.setattr(reclaim, "clean", clean)
     monkeypatch.setattr(cleanup, "scan_due", lambda cfg, now=None: False)
     real = {n: getattr(cleanup, n) for n in ("scan", "clean")}
     fake = str(tmp_path / "FakeLocal")
