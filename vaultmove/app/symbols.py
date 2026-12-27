@@ -14,7 +14,8 @@ from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPainterPath, QPen, Q
 from . import theme
 
 NAMES = ("search", "gear", "plus", "minus", "back", "clock", "restore", "folder", "keyboard", "drive",
-         "laptop", "stop", "eye", "close", "check", "bin", "alert", "sidebar", "download", "wrench")
+         "laptop", "stop", "eye", "close", "check", "bin", "alert", "sidebar", "download", "wrench",
+         "sun")
 
 
 def _draw(p: QPainter, name: str, s: float):
@@ -127,6 +128,12 @@ def _draw(p: QPainter, name: str, s: float):
     elif name == "wrench":
         p.drawLine(QPointF(s * 0.18, s * 0.82), QPointF(s * 0.52, s * 0.48))
         p.drawArc(QRectF(s * 0.46, s * 0.12, s * 0.42, s * 0.42), -135 * 16, 270 * 16)
+    elif name == "sun":
+        p.drawEllipse(QPointF(c, c), s * 0.17, s * 0.17)
+        for i in range(8):
+            a = math.pi * i / 4
+            p.drawLine(QPointF(c + s * 0.3 * math.cos(a), c + s * 0.3 * math.sin(a)),
+                       QPointF(c + s * 0.4 * math.cos(a), c + s * 0.4 * math.sin(a)))
     elif name == "alert":
         p.drawLine(QPointF(c, s * 0.22), QPointF(c, s * 0.58))
         p.drawPoint(QPointF(c, s * 0.78))

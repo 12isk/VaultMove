@@ -4,6 +4,106 @@
 <context>
     <name>VaultMove</name>
     <message>
+        <source>Blue</source>
+        <translation>Bleu</translation>
+    </message>
+    <message>
+        <source>Indigo</source>
+        <translation>Indigo</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>Violet</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>Rose</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Vert</translation>
+    </message>
+    <message>
+        <source>Teal</source>
+        <translation>Turquoise</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>Graphite</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Opaque</translation>
+    </message>
+    <message>
+        <source>Opaque and the easiest to read. Uses the least power.</source>
+        <translation>Le plus lisible, et le plus économe.</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <translation>Doux</translation>
+    </message>
+    <message>
+        <source>A hint of your desktop picture’s colors.</source>
+        <translation>Une touche des couleurs de votre fond d’écran.</translation>
+    </message>
+    <message>
+        <source>Frosted</source>
+        <translation>Givré</translation>
+    </message>
+    <message>
+        <source>Your desktop picture, strongly blurred.</source>
+        <translation>Votre fond d’écran, très flouté.</translation>
+    </message>
+    <message>
+        <source>Glass</source>
+        <translation>Verre</translation>
+    </message>
+    <message>
+        <source>The clearest. Pages also show through the controls at the top.</source>
+        <translation>Le plus transparent. Les pages se voient aussi à travers les boutons du haut.</translation>
+    </message>
+    <message>
+        <source>Transparency is off in Windows (Settings → Personalization → Colors), so Solid is shown.</source>
+        <translation>La transparence est désactivée dans Windows (Paramètres → Personnalisation → Couleurs) : l’aspect Opaque est affiché.</translation>
+    </message>
+    <message>
+        <source>Same as Windows</source>
+        <translation>Comme Windows</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Clair</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Sombre</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Mode</translation>
+    </message>
+    <message>
+        <source>Window material</source>
+        <translation>Matière des fenêtres</translation>
+    </message>
+    <message>
+        <source>Accent color</source>
+        <translation>Couleur d’accentuation</translation>
+    </message>
+    <message>
+        <source>Custom…</source>
+        <translation>Personnalisée…</translation>
+    </message>
+    <message>
+        <source>%1. Darkened or lightened where needed, so text stays readable.</source>
+        <translation>%1. Assombrie ou éclaircie si besoin, pour que le texte reste lisible.</translation>
+    </message>
+    <message>
         <source>This is a Windows or app-data folder. VaultMove does not back up or remove system files.</source>
         <translation>C’est un dossier de Windows ou de données d’applications. VaultMove ne sauvegarde ni ne supprime les fichiers système.</translation>
     </message>
@@ -52,6 +152,22 @@
         <translation>Arrêter la sauvegarde en cours (Ctrl+.)</translation>
     </message>
     <message>
+        <source>This PC</source>
+        <translation>Ce PC</translation>
+    </message>
+    <message>
+        <source>Change…</source>
+        <translation>Changer…</translation>
+    </message>
+    <message>
+        <source>Change the backup drive</source>
+        <translation>Changer le disque de sauvegarde</translation>
+    </message>
+    <message>
+        <source>Backup drive</source>
+        <translation>Disque de sauvegarde</translation>
+    </message>
+    <message>
         <source>Backup drive name</source>
         <translation>Nom du disque de sauvegarde</translation>
     </message>
@@ -60,8 +176,8 @@
         <translation>Occupation du disque de sauvegarde</translation>
     </message>
     <message>
-        <source>Change…</source>
-        <translation>Changer…</translation>
+        <source>Free up space</source>
+        <translation>Libérer de l’espace</translation>
     </message>
     <message>
         <source>Remove originals not changed for</source>
@@ -102,18 +218,6 @@
     <message>
         <source>Choose a folder to back up</source>
         <translation>Choisir un dossier à sauvegarder</translation>
-    </message>
-    <message>
-        <source>This PC</source>
-        <translation>Ce PC</translation>
-    </message>
-    <message>
-        <source>Backup drive</source>
-        <translation>Disque de sauvegarde</translation>
-    </message>
-    <message>
-        <source>Free up space</source>
-        <translation>Libérer de l’espace</translation>
     </message>
     <message>
         <source>Free up space on this PC</source>
@@ -220,12 +324,396 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>%1 dossiers ajoutés</translation>
     </message>
     <message>
+        <source>App cache</source>
+        <translation>Cache d’application</translation>
+    </message>
+    <message>
+        <source>Project packages and build files</source>
+        <translation>Paquets et fichiers générés d’un projet</translation>
+    </message>
+    <message>
+        <source>Installer leftovers</source>
+        <translation>Restes d’installation</translation>
+    </message>
+    <message>
+        <source>AI model, can be downloaded again</source>
+        <translation>Modèle d’IA, peut être téléchargé à nouveau</translation>
+    </message>
+    <message>
+        <source>Settings of an older version</source>
+        <translation>Réglages d’une ancienne version</translation>
+    </message>
+    <message>
+        <source>Downloaded installer or archive</source>
+        <translation>Installateur ou archive téléchargé</translation>
+    </message>
+    <message>
+        <source>Looks like a copy of %1</source>
+        <translation>Ressemble à une copie de %1</translation>
+    </message>
+    <message>
+        <source>Your own files, not opened in a long time</source>
+        <translation>Vos fichiers, pas ouverts depuis longtemps</translation>
+    </message>
+    <message>
+        <source>Used in the last 2 days: close the app first</source>
+        <translation>Utilisé ces 2 derniers jours : fermez d’abord l’application</translation>
+    </message>
+    <message>
+        <source>No list of packages to reinstall from</source>
+        <translation>Pas de liste de paquets pour réinstaller</translation>
+    </message>
+    <message>
+        <source>May free less: pnpm shares files between projects</source>
+        <translation>Peut libérer moins : pnpm partage des fichiers entre projets</translation>
+    </message>
+    <message>
+        <source>Compare them before deleting</source>
+        <translation>Comparez-les avant de supprimer</translation>
+    </message>
+    <message>
+        <source>In a folder you back up or sync</source>
+        <translation>Dans un dossier sauvegardé ou synchronisé</translation>
+    </message>
+    <message>
+        <source>Needs administrator rights: delete it in File Explorer</source>
+        <translation>Droits d’administrateur nécessaires : à supprimer dans l’Explorateur de fichiers</translation>
+    </message>
+    <message>
+        <source>Windows has no record of its last start</source>
+        <translation>Windows ne connaît pas son dernier lancement</translation>
+    </message>
+    <message>
+        <source>Kept: in use or changed recently</source>
+        <translation>Gardé : utilisé ou modifié récemment</translation>
+    </message>
+    <message>
+        <source>Kept: needs administrator rights, delete it in File Explorer</source>
+        <translation>Gardé : droits d’administrateur nécessaires, à supprimer dans l’Explorateur de fichiers</translation>
+    </message>
+    <message>
+        <source>Kept: doesn’t fit in the Recycle Bin</source>
+        <translation>Gardé : trop gros pour la Corbeille</translation>
+    </message>
+    <message>
+        <source>uv cache</source>
+        <translation>Cache de uv</translation>
+    </message>
+    <message>
+        <source>Python packages, downloaded again when needed</source>
+        <translation>Paquets Python, téléchargés à nouveau si besoin</translation>
+    </message>
+    <message>
+        <source>npm cache</source>
+        <translation>Cache de npm</translation>
+    </message>
+    <message>
+        <source>Node packages, downloaded again when needed</source>
+        <translation>Paquets Node, téléchargés à nouveau si besoin</translation>
+    </message>
+    <message>
+        <source>pip cache</source>
+        <translation>Cache de pip</translation>
+    </message>
+    <message>
+        <source>Old Notion installers</source>
+        <translation>Anciens installateurs de Notion</translation>
+    </message>
+    <message>
+        <source>The newest one is kept</source>
+        <translation>Le plus récent est gardé</translation>
+    </message>
+    <message>
+        <source>Crash reports</source>
+        <translation>Rapports de plantage</translation>
+    </message>
+    <message>
+        <source>Made when an app crashed, over 7 days old</source>
+        <translation>Créés quand une application a planté, plus de 7 jours</translation>
+    </message>
+    <message>
+        <source>Temporary files</source>
+        <translation>Fichiers temporaires</translation>
+    </message>
+    <message>
+        <source>Left behind by apps, over 7 days old</source>
+        <translation>Laissés par des applications, plus de 7 jours</translation>
+    </message>
+    <message>
+        <source>Cleanup status</source>
+        <translation>État du nettoyage</translation>
+    </message>
+    <message>
+        <source>Cleanup progress</source>
+        <translation>Progression du nettoyage</translation>
+    </message>
+    <message>
+        <source>Scan Now</source>
+        <translation>Analyser</translation>
+    </message>
+    <message>
+        <source>Nothing to clean</source>
+        <translation>Rien à nettoyer</translation>
+    </message>
+    <message>
+        <source>VaultMove looks again every week.</source>
+        <translation>VaultMove vérifie à nouveau chaque semaine.</translation>
+    </message>
+    <message>
+        <source>Clean…</source>
+        <translation>Nettoyer…</translation>
+    </message>
+    <message>
+        <source>More you can delete</source>
+        <translation>Autres éléments à supprimer</translation>
+    </message>
+    <message>
+        <source>Best first, by size, how long ago it was used and how often. Apps make caches again. Projects need their packages installed again before you can run them. Your code stays.</source>
+        <translation>Les meilleurs d’abord, selon la taille, la dernière utilisation et la fréquence. Les applications recréent leurs caches. Pour relancer un projet, il faut réinstaller ses paquets. Votre code reste.</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Tout sélectionner</translation>
+    </message>
+    <message>
+        <source>Delete…</source>
+        <translation>Supprimer…</translation>
+    </message>
+    <message>
+        <source>Your call</source>
+        <translation>À vous de voir</translation>
+    </message>
+    <message>
+        <source>Big things you may not need any more. Your own files go to the Recycle Bin. Caches, project packages and AI models are deleted permanently.</source>
+        <translation>De gros éléments dont vous n’avez peut-être plus besoin. Vos fichiers vont dans la Corbeille. Les caches, les paquets de projets et les modèles d’IA sont supprimés définitivement.</translation>
+    </message>
+    <message>
+        <source>Apps you rarely use</source>
+        <translation>Applications peu utilisées</translation>
+    </message>
+    <message>
+        <source>Uninstall opens the app’s own uninstaller.</source>
+        <translation>Désinstaller ouvre le programme de désinstallation de l’application.</translation>
+    </message>
+    <message>
+        <source>Available again when the backup finishes.</source>
+        <translation>Disponible à la fin de la sauvegarde.</translation>
+    </message>
+    <message>
+        <source>Anything in use is kept.</source>
+        <translation>Ce qui est utilisé est gardé.</translation>
+    </message>
+    <message>
+        <source>Safe to clean</source>
+        <translation>Nettoyage sans risque</translation>
+    </message>
+    <message>
+        <source>Apps make these again when they need them. They are deleted permanently, not moved to the Recycle Bin. Auto cleans an item after each weekly scan.</source>
+        <translation>Les applications les recréent si besoin. Ils sont supprimés définitivement, sans passer par la Corbeille. Auto nettoie l’élément après chaque analyse hebdomadaire.</translation>
+    </message>
+    <message>
+        <source>Count app starts</source>
+        <translation>Compter les lancements d’applications</translation>
+    </message>
+    <message>
+        <source>Makes this list more accurate over time. The counts stay on this PC and are deleted when you switch this off.</source>
+        <translation>Rend cette liste plus précise avec le temps. Les chiffres restent sur ce PC et sont supprimés si vous désactivez cette option.</translation>
+    </message>
+    <message>
+        <source>Other big folders</source>
+        <translation>Autres gros dossiers</translation>
+    </message>
+    <message>
+        <source>App data VaultMove won’t remove. Some of it may be settings or work you need.</source>
+        <translation>Données d’applications que VaultMove ne supprime pas. Elles peuvent contenir des réglages ou du travail utiles.</translation>
+    </message>
+    <message>
+        <source>Open Folder</source>
+        <translation>Ouvrir le dossier</translation>
+    </message>
+    <message>
+        <source>Scan again when the uninstaller has finished.</source>
+        <translation>Relancez l’analyse quand la désinstallation est terminée.</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>Analyse…</translation>
+    </message>
+    <message>
+        <source>Deleting…</source>
+        <translation>Suppression…</translation>
+    </message>
+    <message>
+        <source>Clean %1…</source>
+        <translation>Nettoyer %1…</translation>
+    </message>
+    <message>
+        <source>Deleted permanently:</source>
+        <translation>Supprimés définitivement :</translation>
+    </message>
+    <message>
+        <source>Moved to the Recycle Bin:</source>
+        <translation>Déplacés dans la Corbeille :</translation>
+    </message>
+    <message>
+        <source>The cleanup could not be completed. See the log files.</source>
+        <translation>Le nettoyage n’a pas pu se terminer. Consultez les fichiers journaux.</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Show All %1</source>
+        <translation>Tout afficher (%1)</translation>
+    </message>
+    <message>
+        <source>Uninstall…</source>
+        <translation>Désinstaller…</translation>
+    </message>
+    <message>
+        <source>used today</source>
+        <translation>utilisé aujourd’hui</translation>
+    </message>
+    <message>
+        <source>used once</source>
+        <translation>utilisé une fois</translation>
+    </message>
+    <message>
+        <source>Not scanned yet</source>
+        <translation>Pas encore analysé</translation>
+    </message>
+    <message>
+        <source>A scan only looks. Nothing is removed until you choose.</source>
+        <translation>L’analyse ne fait que regarder. Rien n’est supprimé sans votre choix.</translation>
+    </message>
+    <message>
+        <source>Delete %1…</source>
+        <translation>Supprimer %1…</translation>
+    </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>Arrêt…</translation>
+    </message>
+    <message>
+        <source>Cleaning %1</source>
+        <translation>Nettoyage %1</translation>
+    </message>
+    <message>
+        <source>Deleting %1</source>
+        <translation>Suppression %1</translation>
+    </message>
+    <message>
+        <source>Delete %1?</source>
+        <translation>Supprimer %1 ?</translation>
+    </message>
+    <message>
+        <source>Permanently delete these?
+
+%1
+
+They don’t go to the Recycle Bin. Anything in use is kept.</source>
+        <translation>Supprimer définitivement ces éléments ?
+
+%1
+
+Ils ne vont pas dans la Corbeille. Ce qui est utilisé est gardé.</translation>
+    </message>
+    <message>
+        <source>Open %1</source>
+        <translation>Ouvrir %1</translation>
+    </message>
+    <message>
+        <source>Open Apps</source>
+        <translation>Ouvrir Applications</translation>
+    </message>
+    <message>
+        <source>used yesterday</source>
+        <translation>utilisé hier</translation>
+    </message>
+    <message>
+        <source>Uninstall %1?</source>
+        <translation>Désinstaller %1 ?</translation>
+    </message>
+    <message>
+        <source>Last scan: %1</source>
+        <translation>Dernière analyse : %1</translation>
+    </message>
+    <message>
+        <source>Deleted</source>
+        <translation>Supprimé</translation>
+    </message>
+    <message>
+        <source>Kept</source>
+        <translation>Gardé</translation>
+    </message>
+    <message>
+        <source>%1 freed on this PC.</source>
+        <translation>%1 libérés sur ce PC.</translation>
+    </message>
+    <message>
+        <source>%1 moved to the Recycle Bin. Empty it to free the space.</source>
+        <translation>%1 déplacés dans la Corbeille. Videz-la pour libérer l’espace.</translation>
+    </message>
+    <message>
+        <source>%1 recent or in use, kept</source>
+        <translation>%1 récents ou utilisés, gardés</translation>
+    </message>
+    <message>
+        <source>Clean %1 automatically</source>
+        <translation>Nettoyer automatiquement : %1</translation>
+    </message>
+    <message>
+        <source>Uninstall %1</source>
+        <translation>Désinstaller %1</translation>
+    </message>
+    <message>
+        <source>not used for a year or more</source>
+        <translation>pas utilisé depuis un an ou plus</translation>
+    </message>
+    <message>
+        <source>used about %1 times</source>
+        <translation>utilisé environ %1 fois</translation>
+    </message>
+    <message>
+        <source>%1 can be cleaned</source>
+        <translation>%1 à nettoyer</translation>
+    </message>
+    <message>
+        <source>and %1 more</source>
+        <translation>et %1 autres</translation>
+    </message>
+    <message>
+        <source>last used %1 days ago</source>
+        <translation>dernière utilisation il y a %1 jours</translation>
+    </message>
+    <message>
         <source>Not backed up yet</source>
         <translation>Pas encore sauvegardé</translation>
     </message>
     <message>
         <source>Next backup soon</source>
         <translation>Prochaine sauvegarde bientôt</translation>
+    </message>
+    <message>
+        <source>Stopping after the current folder</source>
+        <translation>Arrêt après le dossier en cours</translation>
+    </message>
+    <message>
+        <source>Looking for files to clean…</source>
+        <translation>Recherche de fichiers à nettoyer…</translation>
+    </message>
+    <message>
+        <source>Nothing is removed during a scan.</source>
+        <translation>Rien n’est supprimé pendant une analyse.</translation>
+    </message>
+    <message>
+        <source>Deleting… %1</source>
+        <translation>Suppression… %1</translation>
+    </message>
+    <message>
+        <source>Cleaning… %1</source>
+        <translation>Nettoyage… %1</translation>
     </message>
     <message>
         <source>Freeing up space…</source>
@@ -260,6 +748,10 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>Votre première sauvegarde va bientôt commencer.</translation>
     </message>
     <message>
+        <source>Click to see what it is. Nothing is removed until you choose.</source>
+        <translation>Cliquez pour voir de quoi il s’agit. Rien n’est supprimé sans votre choix.</translation>
+    </message>
+    <message>
         <source>Click here or open VaultMove, then click Update. Nothing is downloaded until you do.</source>
         <translation>Cliquez ici ou ouvrez VaultMove, puis cliquez sur Mettre à jour. Rien n’est téléchargé avant.</translation>
     </message>
@@ -288,6 +780,10 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>Sauvegardé %1</translation>
     </message>
     <message>
+        <source>less than a minute left</source>
+        <translation>moins d’une minute restante</translation>
+    </message>
+    <message>
         <source>Connect your backup drive, then try again.</source>
         <translation>Branchez votre disque de sauvegarde, puis réessayez.</translation>
     </message>
@@ -312,12 +808,16 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>%1 fichiers vérifiés, %2 copiés</translation>
     </message>
     <message>
-        <source>Backup complete: %1 files copied (%2).</source>
-        <translation>Sauvegarde terminée : %1 fichiers copiés (%2).</translation>
+        <source>%1 of %2</source>
+        <translation>%1 sur %2</translation>
     </message>
     <message>
-        <source>%1 freed on this PC.</source>
-        <translation>%1 libérés sur ce PC.</translation>
+        <source>about %1 min left</source>
+        <translation>environ %1 min restantes</translation>
+    </message>
+    <message>
+        <source>Backup complete: %1 files copied (%2).</source>
+        <translation>Sauvegarde terminée : %1 fichiers copiés (%2).</translation>
     </message>
     <message>
         <source>Space freed</source>
@@ -564,10 +1064,6 @@ Les copies déjà présentes sur le disque de sauvegarde sont conservées et res
         <translation>Dossiers cloud</translation>
     </message>
     <message>
-        <source>Same as Windows</source>
-        <translation>Comme Windows</translation>
-    </message>
-    <message>
         <source>Language</source>
         <translation>Langue</translation>
     </message>
@@ -676,6 +1172,10 @@ La copie la plus récente de chaque fichier est toujours conservée.</translatio
     <message>
         <source>General</source>
         <translation>Général</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Apparence</translation>
     </message>
     <message>
         <source>Schedule and power</source>
@@ -874,6 +1374,10 @@ La copie la plus récente de chaque fichier est toujours conservée.</translatio
         <translation>Page Parcourir et restaurer</translation>
     </message>
     <message>
+        <source>Cleanup page</source>
+        <translation>Page Nettoyage</translation>
+    </message>
+    <message>
         <source>Close the window (keeps running)</source>
         <translation>Fermer la fenêtre (VaultMove continue)</translation>
     </message>
@@ -912,6 +1416,10 @@ La copie la plus récente de chaque fichier est toujours conservée.</translatio
     <message>
         <source>Clear the search</source>
         <translation>Effacer la recherche</translation>
+    </message>
+    <message>
+        <source>Cleanup</source>
+        <translation>Nettoyage</translation>
     </message>
     <message>
         <source>Settings saved</source>

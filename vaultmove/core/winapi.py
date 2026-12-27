@@ -381,9 +381,195 @@ if IS_WIN:
     k32.SetFilePointerEx.argtypes = [wintypes.HANDLE, ctypes.c_longlong, ctypes.c_void_p, wintypes.DWORD]
 
 
+# --------------------------------------------------------------------------- cleanup helpers
+
+
+def is_open(path: str) -> bool:
+    """True if any program has the file open (or if that can't be ruled out)."""
+    if not IS_WIN:
+        return False
+    from .fsutil import lp
+    h = k32.CreateFileW(lp(path), DELETE, 0, None, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, None)
+    if h in (None, INVALID_HANDLE_VALUE):
+        return ctypes.get_last_error() not in (2, 3)   # file or path not found
+    k32.CloseHandle(h)
+    return False
+
+
+def delete_denied(path: str) -> bool:
+    """Does Windows refuse this user the right to delete it? Changes nothing. False if it is only in use."""
+    from .fsutil import lp
+    if not IS_WIN:
+        return False
+    h = k32.CreateFileW(lp(path), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, None,
+                        OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, None)
+    if h in (None, INVALID_HANDLE_VALUE):
+        return ctypes.get_last_error() == 5   # ERROR_ACCESS_DENIED
+    k32.CloseHandle(h)
+    return False
+
+
+def delete_file(path: str) -> None:
+    """Delete one name of a file, read-only or not.
+
+    The read-only flag is not cleared: hard links share it, so clearing it here would also change the copy
+    that a project still uses.
+    """
+    from .fsutil import lp
+    if IS_WIN:
+        h = k32.CreateFileW(lp(path), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, None,
+                            OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, None)
+        if h in (None, INVALID_HANDLE_VALUE):
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            flags = wintypes.DWORD(0x1 | 0x2 | 0x10)   # DELETE | POSIX_SEMANTICS | IGNORE_READONLY_ATTRIBUTE
+            if k32.SetFileInformationByHandle(h, 21, ctypes.byref(flags), ctypes.sizeof(flags)):
+                return
+        finally:
+            k32.CloseHandle(h)
+    os.remove(lp(path))   # Windows before 10 1809, or a drive without POSIX delete
+
+
+def short_path(path: str) -> str:
+    """The 8.3 form of a path (C:\\Users\\LONGNA~1), or the path itself."""
+    if not IS_WIN:
+        return path
+    buf = ctypes.create_unicode_buffer(1024)
+    n = k32.GetShortPathNameW(path, buf, 1024)
+    return buf.value if 0 < n < 1024 else path
+
+
+def process_starts() -> list[tuple[str, float]]:
+    """(program path, start time) of every process we may look at. Takes a few milliseconds."""
+    if not IS_WIN:
+        return []
+    pids, got = (wintypes.DWORD * 16384)(), wintypes.DWORD()
+    if not k32.K32EnumProcesses(pids, ctypes.sizeof(pids), ctypes.byref(got)):
+        return []
+    out = []
+    buf = ctypes.create_unicode_buffer(32768)
+    t = [wintypes.FILETIME() for _ in range(4)]
+    for pid in pids[: got.value // ctypes.sizeof(wintypes.DWORD)]:
+        h = k32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            continue
+        try:
+            n = wintypes.DWORD(len(buf))
+            if k32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(n)) \
+                    and k32.GetProcessTimes(h, *(ctypes.byref(x) for x in t)):
+                out.append((buf.value, ((t[0].dwHighDateTime << 32) + t[0].dwLowDateTime) / 1e7 - 11644473600))
+        finally:
+            k32.CloseHandle(h)
+    return out
+
+
+def running_programs() -> list[str] | None:
+    """Program paths, loaded modules and command lines of running processes, in lower case with backslashes.
+
+    Command lines matter because scripts run through an interpreter: an npx tool is `node.exe <script>`, and
+    the script itself is neither the program nor held open. None if processes can't be listed at all.
+    """
+    if not IS_WIN:
+        return None
+    size = 4096
+    while True:
+        pids, got = (wintypes.DWORD * size)(), wintypes.DWORD()
+        if not k32.K32EnumProcesses(pids, ctypes.sizeof(pids), ctypes.byref(got)):
+            return None
+        if got.value < ctypes.sizeof(pids):
+            break
+        size *= 2
+    out = set()
+    buf = ctypes.create_unicode_buffer(32768)
+    for pid in pids[: got.value // ctypes.sizeof(wintypes.DWORD)]:
+        h = k32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
+        if h:
+            try:
+                n = wintypes.DWORD(len(buf))
+                if k32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(n)):
+                    out.add(buf.value)
+                out.add(_command_line(h))
+            finally:
+                k32.CloseHandle(h)
+        h = k32.OpenProcess(0x0400 | 0x0010, False, pid)   # PROCESS_QUERY_INFORMATION | PROCESS_VM_READ
+        if h:
+            try:
+                mods, need = (wintypes.HMODULE * 2048)(), wintypes.DWORD()
+                if k32.K32EnumProcessModulesEx(h, mods, ctypes.sizeof(mods), ctypes.byref(need), 3):
+                    for m in mods[: min(2048, need.value // ctypes.sizeof(wintypes.HMODULE))]:
+                        if k32.K32GetModuleFileNameExW(h, m, buf, len(buf)):
+                            out.add(buf.value)
+            finally:
+                k32.CloseHandle(h)
+    out.discard("")
+    return [s.replace("/", "\\").lower() for s in out] or None
+
+
+def _command_line(h) -> str:
+    class UNICODE_STRING(ctypes.Structure):
+        _fields_ = [("Length", ctypes.c_ushort), ("MaximumLength", ctypes.c_ushort), ("Buffer", ctypes.c_void_p)]
+
+    need = ctypes.c_ulong()
+    ntdll.NtQueryInformationProcess(h, 60, None, 0, ctypes.byref(need))   # ProcessCommandLineInformation
+    if not need.value:
+        return ""
+    buf = ctypes.create_string_buffer(need.value)
+    if ntdll.NtQueryInformationProcess(h, 60, buf, need.value, ctypes.byref(need)) != 0:
+        return ""
+    us = UNICODE_STRING.from_buffer(buf)
+    return ctypes.wstring_at(us.Buffer, us.Length // 2) if us.Buffer else ""
+
+
+if IS_WIN:
+    ntdll = ctypes.WinDLL("ntdll")
+    ntdll.NtQueryInformationProcess.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong,
+                                                ctypes.POINTER(ctypes.c_ulong)]
+    ntdll.NtQueryInformationProcess.restype = ctypes.c_long
+    k32.OpenProcess.restype = wintypes.HANDLE
+    k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    k32.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    k32.K32EnumProcesses.argtypes = [ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+    k32.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR,
+                                               ctypes.POINTER(wintypes.DWORD)]
+    k32.K32EnumProcessModulesEx.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD,
+                                            ctypes.POINTER(wintypes.DWORD), wintypes.DWORD]
+    k32.K32GetModuleFileNameExW.argtypes = [wintypes.HANDLE, wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+    k32.GetShortPathNameW.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD]
+
+
 # --------------------------------------------------------------------------- recycle bin
 
 RECYCLE_MAX_PATH = 259
+
+
+def recycle_bin_room(path: str) -> int:
+    """Bytes that still fit in the Recycle Bin of this path's drive; 0 if it is off or its size is unknown.
+
+    Windows deletes for good, without asking, what doesn't fit, so look here before sending something large.
+    """
+    if not IS_WIN:
+        return 0
+    import winreg
+    root = ctypes.create_unicode_buffer(300)
+    guid = ctypes.create_unicode_buffer(100)
+    if not k32.GetVolumePathNameW(path, root, 300) or not k32.GetVolumeNameForVolumeMountPointW(root.value, guid, 100):
+        return 0
+    key = r"Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume" + "\\" + \
+        guid.value[guid.value.find("{"):].rstrip("\\")
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
+            if winreg.QueryValueEx(k, "NukeOnDelete")[0]:
+                return 0
+            limit = winreg.QueryValueEx(k, "MaxCapacity")[0] * 1024 * 1024
+    except OSError:
+        return 0
+
+    class Info(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.DWORD), ("i64Size", ctypes.c_longlong), ("i64NumItems", ctypes.c_longlong)]
+    info = Info(ctypes.sizeof(Info))
+    if shell32.SHQueryRecycleBinW(ctypes.c_wchar_p(root.value), ctypes.byref(info)) != 0:
+        return 0
+    return max(0, limit - info.i64Size)
 
 
 def send_to_recycle_bin(path: str) -> None:

@@ -52,11 +52,15 @@ def keep(entry) -> bool:
     return True
 
 
+SCANNER = os.path.join(ROOT, "scanner", "target", "release", "vaultmove-scan.exe")
+if not os.path.isfile(SCANNER):
+    raise SystemExit("Build the scanner first: cargo build --release --manifest-path scanner/Cargo.toml")
+
 a = Analysis(
     [os.path.join(ROOT, "run_vaultmove.py")],
     pathex=[ROOT],
     binaries=[],
-    datas=[(os.path.join(ROOT, "vaultmove", "app", "i18n", "vaultmove_fr.qm"), "vaultmove/app/i18n")],
+    datas=[(SCANNER, "."), (os.path.join(ROOT, "vaultmove", "app", "i18n", "vaultmove_fr.qm"), "vaultmove/app/i18n")],
     hiddenimports=["vaultmove.helper.server", "vaultmove.helper.shadow"],
     excludes=QT_EXCLUDES + PY_EXCLUDES,
     noarchive=False,

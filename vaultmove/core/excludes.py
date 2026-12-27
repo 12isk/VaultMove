@@ -37,6 +37,7 @@ def _translate(pat: str) -> str:
 class Matcher:
     def __init__(self, patterns):
         names, paths = [], []
+        self.plain_names = []       # patterns that are just a name, such as "node_modules"
         for raw in patterns or []:
             p = str(raw).strip().replace("\\", "/")
             if not p or p.startswith("#"):
@@ -46,18 +47,22 @@ class Matcher:
             p = p.lstrip("/")
             stripped = p.rstrip("/")
             if "/" not in stripped:
-                names.append(re.compile(fnmatch.translate(stripped.lower())))
+                if set(stripped) & set("*?["):
+                    names.append(fnmatch.translate(stripped.lower()))
+                else:
+                    self.plain_names.append(stripped)
             else:
                 paths.append(re.compile(_translate(stripped.lower())))
-        self._names = names
+        # Asked for every file on every backup: one lookup and one expression, however many patterns there are.
+        self._exact = {n.lower() for n in self.plain_names}
+        self._names = re.compile("|".join(f"(?:{n})" for n in names)) if names else None
         self._paths = paths
 
     def excluded(self, rel: str, is_dir: bool = False) -> bool:
         r = rel.replace("\\", "/").lower()
         name = r.rsplit("/", 1)[-1]
-        for rx in self._names:
-            if rx.match(name):
-                return True
+        if name in self._exact or (self._names is not None and self._names.match(name)):
+            return True
         for rx in self._paths:
             if rx.match(r) or (is_dir and rx.match(r + "/")):
                 return True

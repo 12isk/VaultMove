@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QDialog, QPlainTextEdit, QProgressBar, QPushButton
 
 from .. import __version__
 from ..core import update
+from . import material
 from .i18n import tr
 from .screens import fit_to_screen
 from .widgets import hbox, human_size, label, primary_button
@@ -24,6 +25,7 @@ class _Relay(QObject):
 class UpdateDialog(QDialog):
     def __init__(self, ctrl, parent=None):
         super().__init__(parent)
+        material.prepare(self)
         self.ctrl = ctrl
         self.rel = None
         self.mode = update.install_mode()

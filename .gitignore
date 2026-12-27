@@ -10,3 +10,4 @@ test-results.xml
 packaging/vaultmove.ico
 packaging/vaultmove.png
 .venv/
+scanner/target/

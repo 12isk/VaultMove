@@ -41,9 +41,8 @@ class TsTranslator(QTranslator):
                     self._map[src] = t.text
 
     def translate(self, context, source_text, disambiguation=None, n=-1):  # noqa: N802
-        if context == CONTEXT:
-            return self._map.get(source_text, "")
-        return ""
+        # None lets Qt ask the next translator. An empty text would be shown as it is, as buttons without words.
+        return self._map.get(source_text) if context == CONTEXT else None
 
     def isEmpty(self) -> bool:  # noqa: N802
         return not self._map

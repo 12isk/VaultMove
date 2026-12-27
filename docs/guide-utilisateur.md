@@ -13,6 +13,7 @@ en sécurité sur le disque.
 - [5. Restaurer des fichiers](#5-restaurer-des-fichiers)
 - [6. Mises à jour](#6-mises-à-jour)
 - [7. Réglages utiles](#7-réglages-utiles)
+- [8. Nettoyage](#8-nettoyage)
 
 ## 1. Installer et configurer
 
@@ -136,6 +137,7 @@ Ouvrez les Réglages avec l’icône d’engrenage ou Ctrl+, (Ctrl+virgule).
 
 | Réglage | Effet |
 |---|---|
+| Apparence | Clair ou sombre, la matière des fenêtres (Opaque, Doux, Givré ou Verre) et la couleur d’accentuation. Les changements se voient tout de suite ; Annuler les retire. |
 | Sauvegarder | La fréquence des sauvegardes, de toutes les 15 minutes à une fois par jour. Par défaut, toutes les heures. |
 | Sauvegarder quand le disque de sauvegarde est branché | Lance une sauvegarde dès que vous branchez le disque. |
 | Lancer VaultMove avec Windows | Démarre VaultMove dans la zone de notification à l’ouverture de session. |
@@ -153,6 +155,38 @@ gardant toujours la dernière copie de chaque fichier. **Reconstruire l’index�
 est abîmé. **Ouvrir le dossier des journaux** ouvre les journaux.
 
 Pour les raccourcis clavier, appuyez sur Ctrl+/ dans la fenêtre principale.
+
+## 8. Nettoyage
+
+La page **Nettoyage** (Ctrl+3) trouve les fichiers que les applications laissent derrière elles et peuvent recréer : les
+caches de uv, npm et pip, les anciens installateurs de Notion, les rapports de plantage et les fichiers temporaires de
+plus de 7 jours. Le disque de sauvegarde n’est pas nécessaire.
+
+Cochez ce que vous voulez supprimer, puis cliquez sur **Nettoyer**. Ces fichiers sont supprimés définitivement, sans
+passer par la Corbeille. Ce qui est récent ou utilisé est gardé. L’espace récupéré peut différer un peu de la taille
+affichée.
+
+VaultMove fait une analyse par semaine, et une analyse ne fait que regarder. Vous recevez une notification à partir de
+1 Go à nettoyer. Pour nettoyer un élément après chaque analyse hebdomadaire, activez son bouton **Auto**.
+
+**Autres éléments à supprimer** montre les caches d’applications, les restes d’installation et les paquets de projets
+que vous n’utilisez plus, les meilleurs d’abord. Cochez ce que vous voulez, puis cliquez sur **Supprimer**. C’est
+définitif. Votre code reste, mais il faut réinstaller les paquets d’un projet avant de le relancer. Fermez une
+application avant de supprimer son cache.
+
+**À vous de voir** montre les gros fichiers pas ouverts depuis des mois, ceux qui ressemblent à des copies et les anciens
+modèles d’IA. Vos fichiers vont dans la Corbeille, vous pouvez donc les récupérer ; videz-la pour libérer l’espace. Les
+caches, les paquets et les modèles d’IA sont supprimés définitivement. Ce qui se trouve dans un dossier sauvegardé ou
+synchronisé ne peut pas être coché.
+
+**Applications peu utilisées** a un bouton **Désinstaller** qui ouvre le programme de désinstallation de l’application.
+
+Pendant la suppression, le bouton montre le pourcentage et le temps restant. **Arrêter** termine d’abord le dossier en
+cours.
+
+**Compter les lancements d’applications** est désactivé par défaut. Activé, VaultMove note une fois par minute quels
+programmes tournent, pour savoir ce que vous utilisez vraiment. Les chiffres restent sur votre PC et sont supprimés si
+vous désactivez l’option.
 
 Plus de détails (en anglais) : [README](../README.md) · [Règles de sécurité](../SAFETY.md) ·
 [Nouveautés](../CHANGELOG.md)

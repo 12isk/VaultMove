@@ -83,11 +83,12 @@ def main(argv=None) -> int:
         return 0
 
     try:
-        lang = cfgmod.load(cfg_dir).language
+        cfg = cfgmod.load(cfg_dir)
     except Exception:
-        lang = "auto"
-    i18n.install(app, lang)
-    tm = theme.ThemeManager(app, {"light": False, "dark": True}.get(args.theme))
+        cfg = cfgmod.Config()
+    i18n.install(app, cfg.language)
+    tm = theme.ThemeManager(app, {"light": False, "dark": True}.get(args.theme),
+                            theme.Look.from_config(cfg))
     from .screens import ScreenWatcher
     ScreenWatcher(app, reapply=tm.reapply)
     ctrl = AppController(app, cfg_dir, portable=cfgmod.is_portable(["--portable"] if args.portable else None),
@@ -143,6 +144,15 @@ def selftest(out_path: str) -> int:
         ctrl = AppController(app, cdir, enable_tray=False, enable_watch=False, enable_timer=False)
         ctrl.show_window()
         ctrl.window.set_tab(1)
+        from ..core import cleanup, reclaim, winapi
+        lines.append(f"running programs listed: {bool(winapi.running_programs())}")
+        scanner = reclaim.scanner_path()
+        lines.append("scanner: " + ("missing" if scanner is None else
+                                    f"{reclaim.run_scanner(scanner, [tmp], min_bytes=1)[2]['dirs']} folders"))
+        # A made-up scan: the self-test must not read this PC's app data.
+        ctrl.cleanup_scan = cleanup.ScanResult([cleanup.ItemScan("npm", 1000, 1)], [cleanup.BigFolder(tmp, 1000)], 1.0,
+                                               [reclaim.Suggestion(tmp, "cache", 10 ** 9, 30, .95, verdict="delete")])
+        ctrl.window.set_tab(2)
         SetupWizard(ctrl).show()
         SettingsDialog(ctrl).show()
         done = {}
@@ -160,7 +170,7 @@ def selftest(out_path: str) -> int:
         ctx = ssl.create_default_context()
         certs = len(ctx.get_ca_certs()) + len(ssl.enum_certificates("ROOT"))
         lines.append(f"updater: {ssl.OPENSSL_VERSION}; root certs: {certs}; mode: {update.install_mode()}")
-        ok = done.get("status") == "ok" and certs > 0
+        ok = done.get("status") == "ok" and certs > 0 and (scanner is not None or not getattr(sys, "frozen", False))
         lines.append("RESULT " + ("OK" if ok else "FAIL"))
     except Exception:
         lines.append(traceback.format_exc())

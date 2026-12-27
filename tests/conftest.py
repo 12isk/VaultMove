@@ -8,11 +8,47 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from tests.helpers import Env  # noqa: E402
+from vaultmove.core.reclaim import scanner_path  # noqa: E402
+
+REAL_SCANNER = scanner_path()
 
 
 @pytest.fixture
 def env(tmp_path):
     return Env(str(tmp_path))
+
+
+@pytest.fixture(params=["python", "rust"])
+def walker(request, monkeypatch, no_real_cleanup):
+    """Runs a test once per way of reading folders."""
+    from vaultmove.core import reclaim
+    if request.param == "rust":
+        if REAL_SCANNER is None:
+            pytest.skip("scanner not built: cargo build --release --manifest-path scanner/Cargo.toml")
+        monkeypatch.setattr(reclaim, "scanner_path", lambda: REAL_SCANNER)
+    return request.param
+
+
+@pytest.fixture(autouse=True)
+def no_real_cleanup(monkeypatch, tmp_path):
+    """The weekly scan must never read (or clean) the real AppData during tests."""
+    from vaultmove.core import cleanup, reclaim
+    monkeypatch.setattr(reclaim, "scanner_path", lambda: None)
+    monkeypatch.setattr(cleanup, "scan_due", lambda cfg, now=None: False)
+    real = {n: getattr(cleanup, n) for n in ("scan", "clean")}
+    fake = str(tmp_path / "FakeLocal")
+    os.makedirs(fake)
+
+    def wrap(fn):
+        def run(*a, **kw):
+            kw.setdefault("local", fake)
+            if fn is real["scan"]:
+                kw.setdefault("roaming", fake)
+            return fn(*a, **kw)
+        return run
+
+    for n, fn in real.items():
+        monkeypatch.setattr(cleanup, n, wrap(fn))
 
 
 def pytest_collection_modifyitems(config, items):

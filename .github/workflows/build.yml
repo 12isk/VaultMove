@@ -45,6 +45,16 @@ jobs:
       - name: Render icon (.ico)
         run: python packaging/make_icon.py
 
+      - name: Folder scanner (Rust, no dependencies)
+        shell: pwsh
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          cargo test --release --manifest-path scanner/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw "scanner tests failed" }
+          cargo build --release --manifest-path scanner/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw "scanner build failed" }
+
       - name: Tests (invariants, crash injection, faults, e2e, VSS protocol, UI smoke + screenshots)
         env:
           QT_QPA_PLATFORM: offscreen
@@ -88,7 +98,7 @@ jobs:
         env:
           WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
           WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
-        run: ./packaging/sign.ps1 "dist\VaultMove\VaultMove.exe" "dist\VaultMove-Portable-${{ steps.ver.outputs.version }}.exe"
+        run: ./packaging/sign.ps1 "dist\VaultMove\VaultMove.exe" "dist\VaultMove\_internal\vaultmove-scan.exe" "dist\VaultMove-Portable-${{ steps.ver.outputs.version }}.exe"
 
       - name: Build installer (Inno Setup)
         shell: pwsh

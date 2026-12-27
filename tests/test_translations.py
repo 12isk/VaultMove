@@ -38,3 +38,15 @@ def test_ts_file_is_current_and_loads(qapp):
     from i18n_extract import extract
     for s in extract():
         assert t.translate("VaultMove", s) == FR[s], f".ts is stale for {s!r}: run python tools/make_ts.py"
+
+
+def test_qt_buttons_keep_their_text_when_running_from_source(qapp):
+    from PySide6.QtWidgets import QDialogButtonBox
+    from vaultmove.app.i18n import TsTranslator
+    t = TsTranslator(os.path.join(ROOT, "vaultmove", "app", "i18n", "vaultmove_fr.ts"))
+    qapp.installTranslator(t)
+    try:
+        box = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+        assert all(b.text() for b in box.buttons())
+    finally:
+        qapp.removeTranslator(t)

@@ -5,60 +5,36 @@ from __future__ import annotations
 import os
 import shutil
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, QSize, Qt
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import (QFileDialog, QGridLayout, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
-                               QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QSizePolicy,
-                               QSpinBox, QStyle, QToolButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QListWidget, QListWidgetItem,
+                               QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSizePolicy, QSpinBox,
+                               QVBoxLayout)
 
 from ..core import fsutil, winapi
 from ..core.config import SourceCfg, make_source_id
 from .i18n import tr
-from .symbols import render as render_symbol, symbol
-from .widgets import (Card, Collapsible, EmptyState, StatusBadge, Switch, hbox, human_size, icon_button, kbd, label,
-                      primary_button)
+from .symbols import symbol
+from .widgets import (Card, Collapsible, EmptyState, PageScroll, StatusBadge, Switch, SymbolLabel, hbox, human_size,
+                      icon_button, label, primary_button)
 
 
 def header(symbol_name: str, text: str) -> QHBoxLayout:
     """Card title with a small monoline symbol (icon-to-label gap 8 px)."""
-    from . import theme
-    ic = QLabel()
-    ic.setPixmap(render_symbol(symbol_name, 16, theme.color("subtext")))
-    return hbox(ic, label(text, "H2"), None, spacing=8)
+    return hbox(SymbolLabel(symbol_name), label(text, "H2"), None, spacing=8)
 
 
-class BackupTab(QScrollArea):
-    MAX_WIDTH = 1180
-
-    def resizeEvent(self, ev):
-        super().resizeEvent(ev)
-        if hasattr(self, "_outer"):
-            side = max(0, (self.viewport().width() - self.MAX_WIDTH) // 2)
-            self._outer.setContentsMargins(side, 0, side, 0)
-
+class BackupTab(PageScroll):
     def _fit_list(self):
         n = self.list.count()
         row = self.list.sizeHintForRow(0) if n else self.list.fontMetrics().height() + 10
-        rows = max(2, min(n, 8))
-        self.list.setFixedHeight(rows * max(row, 1) + 2 * self.list.frameWidth() + 8)
+        rows = max(1, min(n, 8))
+        self.list.setFixedHeight(rows * max(row, 1) + 2 * self.list.frameWidth() + 4)
+
     def __init__(self, ctrl, parent=None):
         super().__init__(parent)
         self.ctrl = ctrl
-        self.setWidgetResizable(True)
-        self.setFrameShape(QScrollArea.NoFrame)
-        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        page = QWidget()
-        page.setObjectName("Page")
-        self.setWidget(page)
-        # On wide windows the cards stop growing at MAX_WIDTH and stay centred (see resizeEvent).
-        self._outer = QHBoxLayout(page)
-        self._outer.setContentsMargins(0, 0, 0, 0)
-        inner = QWidget(page)
-        inner.setObjectName("Page")
-        self._outer.addWidget(inner)
-        v = QVBoxLayout(inner)
-        v.setContentsMargins(0, 4, 0, 4)
-        v.setSpacing(16)
+        v = self.column
 
         # ---------------------------------------------------------- status card
         self.status_card = Card(margins=(24, 20, 24, 20))
@@ -82,9 +58,6 @@ class BackupTab(QScrollArea):
         col.addSpacing(4)
         col.addWidget(self.progress)
         col.addWidget(self.lb_current)
-        btns = QGridLayout()
-        btns.setHorizontalSpacing(8)
-        btns.setVerticalSpacing(8)
         self.btn_backup = primary_button(tr("Back Up Now"))
         self.btn_backup.setToolTip(tr("Start a backup now (Ctrl+B)"))
         self.btn_preview = QPushButton(tr("Preview…"))
@@ -92,16 +65,13 @@ class BackupTab(QScrollArea):
         self.btn_stop = QPushButton(tr("Stop"))
         self.btn_stop.setIcon(symbol("stop", 14))
         self.btn_stop.setToolTip(tr("Stop the running backup (Ctrl+.)"))
-        self.kbd_backup, self.kbd_preview, self.kbd_stop = kbd("Ctrl+B"), kbd("Ctrl+P"), kbd("Ctrl+.")
-        for r, (b, k) in enumerate(((self.btn_backup, self.kbd_backup), (self.btn_preview, self.kbd_preview),
-                                    (self.btn_stop, self.kbd_stop))):
-            b.setMinimumWidth(150)
-            btns.addWidget(k, r, 0, Qt.AlignRight | Qt.AlignVCenter)
-            btns.addWidget(b, r, 1)
-        btns.setRowStretch(3, 1)
-        row.addWidget(self.badge, 0, Qt.AlignTop)
+        for b in (self.btn_stop, self.btn_preview):
+            b.setObjectName("Large")
+        btns = hbox(self.btn_stop, self.btn_preview, self.btn_backup)
+        row.addWidget(self.badge, 0, Qt.AlignVCenter)
         row.addLayout(col, 1)
         row.addLayout(btns)
+        row.setAlignment(btns, Qt.AlignVCenter)
         self.status_card.add(row)
         v.addWidget(self.status_card)
 
@@ -109,7 +79,9 @@ class BackupTab(QScrollArea):
         mid = QHBoxLayout()
         mid.setSpacing(16)
         self.pc_card = Card()
-        self.pc_card.add(header("laptop", tr("This PC")))
+        pc_head = header("laptop", tr("This PC"))
+        pc_head.addStrut(28)         # as tall as the drive card's header, which has a button
+        self.pc_card.add(pc_head)
         self.pc_box = QVBoxLayout()
         self.pc_box.setSpacing(10)   # same as the card spacing, so both drive cards line up
         self.pc_card.add(self.pc_box)
@@ -117,7 +89,11 @@ class BackupTab(QScrollArea):
         self._pc_rows: list = []
         mid.addWidget(self.pc_card, 1)
         self.drive_card = Card()
-        self.drive_card.add(header("drive", tr("Backup drive")))
+        self.btn_drive = QPushButton(tr("Change…"))
+        self.btn_drive.setAccessibleName(tr("Change the backup drive"))
+        head = header("drive", tr("Backup drive"))
+        head.addWidget(self.btn_drive)
+        self.drive_card.add(head)
         self.lb_drive = label("", "Stat")
         self.lb_drive.setAccessibleName(tr("Backup drive name"))
         self.drive_bar = QProgressBar()
@@ -125,30 +101,28 @@ class BackupTab(QScrollArea):
         self.drive_bar.setTextVisible(False)
         self.drive_bar.setAccessibleName(tr("Backup drive usage"))
         self.lb_drive_free = label("", "Subtle", wrap=True)
-        self.btn_drive = QPushButton(tr("Change…"))
         self.drive_card.add(self.lb_drive)
         self.drive_card.add(self.drive_bar)
         self.drive_card.add(self.lb_drive_free)
         self.drive_card.layout().addStretch(1)
-        self.drive_card.add(hbox(None, self.btn_drive))
         mid.addWidget(self.drive_card, 1)
         v.addLayout(mid)
 
         self.free_card = Card()
-        self.free_card.add(header("bin", tr("Free up space")))
         self.sw_offload = Switch(accessible_name=tr("Free up space on this PC"))
+        free_head = header("bin", tr("Free up space"))
+        free_head.addWidget(self.sw_offload)
+        self.free_card.add(free_head)
+        self.btn_off_preview = QPushButton(tr("Preview…"))
         self.lb_off_a = label(tr("Remove originals not changed for"))
         self.spin_days = QSpinBox()
         self.spin_days.setRange(1, 3650)
         self.spin_days.setSuffix(" " + tr("days"))
         self.spin_days.setAccessibleName(tr("Days before freeing space"))
         self.spin_days.setObjectName("Days")   # wider min-width in the theme: fits "3650 days"
-        self.free_card.add(hbox(self.sw_offload, 4, self.lb_off_a, self.spin_days, None))
+        self.free_card.add(hbox(self.lb_off_a, self.spin_days, None, self.btn_off_preview))
         self.lb_off_info = label("", "Subtle", wrap=True)
-        self.btn_off_preview = QPushButton(tr("Preview…"))
-        row_info = hbox(self.lb_off_info, self.btn_off_preview, spacing=16)
-        row_info.setStretch(0, 1)
-        self.free_card.add(row_info)
+        self.free_card.add(self.lb_off_info)
         self.lb_off_info.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         v.addWidget(self.free_card)
 
@@ -162,6 +136,7 @@ class BackupTab(QScrollArea):
         self.list.setAccessibleName(tr("Folders to back up"))
         self.list.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)   # height follows the rows
         self.list.setUniformItemSizes(True)
+        self.list.setIconSize(QSize(16, 16))
         self.folders_card.add(self.list)
         self.folders_empty = EmptyState("folder", tr("No folders yet"),
                                         tr("Add the folders you want to protect, or drop them here from Explorer."),
@@ -216,12 +191,11 @@ class BackupTab(QScrollArea):
         self.progress.setVisible(busy)
         self.lb_current.setVisible(busy)
         self.btn_stop.setVisible(busy)
-        self.kbd_stop.setVisible(busy)
         self.btn_backup.setEnabled(not busy and bool(self.ctrl.vault_root))
         self.btn_preview.setEnabled(not busy and bool(self.ctrl.vault_root))
         self.btn_off_preview.setEnabled(not busy and bool(self.ctrl.vault_root) and c.offload.enabled)
         if busy:
-            self.progress.setRange(0, 0) if not c.last_scanned else self.progress.setRange(0, 1000)
+            self.progress.setRange(0, 0) if not c.last_scanned or self.ctrl.service.job != "backup" else self.progress.setRange(0, 1000)
 
         # Drive card
         root = self.ctrl.vault_root

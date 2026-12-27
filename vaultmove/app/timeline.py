@@ -11,7 +11,7 @@ import datetime as dt
 import time
 
 from PySide6.QtCore import Property, QEasingCurve, QPropertyAnimation, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPen
+from PySide6.QtGui import QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from ..core.retention import bucket
@@ -167,7 +167,7 @@ class Timeline(QWidget):
         w = fm.horizontalAdvance(txt) + 16
         pill = QRectF(max(2, x - 14 - w), y - fm.height() / 2 - 4, w, fm.height() + 8)
         p.drawRoundedRect(pill, pill.height() / 2, pill.height() / 2)
-        p.setPen(QColor("#ffffff"))
+        p.setPen(theme.color("on_accent"))
         p.drawText(pill, Qt.AlignCenter, txt)
         if self.hasFocus():
             p.setPen(QPen(acc, 1, Qt.DotLine))

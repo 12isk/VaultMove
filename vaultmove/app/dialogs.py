@@ -14,10 +14,11 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDia
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from ..core import catalog, vault
+from . import material, theme
 from .i18n import LANGUAGES, N_, tr
 from .screens import fit_to_screen
 from .symbols import symbol
-from .widgets import Card, fmt_datetime, hbox, human_size, icon_button, label, primary_button
+from .widgets import Card, fmt_datetime, hbox, human_size, icon_button, label, primary_button, refresh_symbols
 from .workers import run_async
 
 
@@ -62,6 +63,7 @@ class PlanModel(QAbstractTableModel):
 class PreviewDialog(QDialog):
     def __init__(self, res, parent=None, accept_text: str | None = None):
         super().__init__(parent)
+        material.prepare(self)
         self.setWindowTitle(tr("Preview"))
         fit_to_screen(self, 860, 560, center=False)
         v = QVBoxLayout(self)
@@ -128,6 +130,7 @@ class OffloadDialog(QDialog):
 
     def __init__(self, ctrl, parent=None):
         super().__init__(parent)
+        material.prepare(self)
         self.ctrl = ctrl
         self.previewed = False
         self._was_enabled = ctrl.cfg.offload.enabled
@@ -249,7 +252,7 @@ RECYCLE = (("auto", N_("Recycle Bin during the first week")), ("on", N_("Always 
 class SettingsDialog(QDialog):
     """Settings in one window: a collapsible sidebar of pages on the left, Save / Cancel at the bottom.
 
-    Nothing is applied until Save, exactly as before; only the layout changed.
+    Nothing is applied until Save. The one exception is Appearance, which shows at once; Cancel undoes it.
     """
 
     SIDEBAR_W, RAIL_W = 220, 56
@@ -259,6 +262,7 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.ctrl = ctrl
         c = ctrl.cfg
+        material.prepare(self)
         self.setWindowTitle(tr("Settings"))
         self._collapsed = False
         self._manual = False          # once the user toggles, the width no longer decides
@@ -325,12 +329,20 @@ class SettingsDialog(QDialog):
         self.auto_update = QCheckBox(tr("Check for updates automatically"))
         self.auto_update.setChecked(c.auto_update_check)
 
+        from .appearance import AppearancePanel
+        self._look_before = theme.Look.from_config(c)
+        self.appearance = AppearancePanel(self._look_before)
+        self.appearance.lookChanged.connect(self._show_look)
+        if ctrl.theme_mgr is not None:
+            ctrl.theme_mgr.changed.connect(self._theme_changed)
+
         # ------------------------------------------------------------------ pages
         pages = [
             ("gear", N_("General"), [[
                 self._row(tr("Language"), self.lang, tr("Used after VaultMove restarts")),
                 self._row(self.startup),
             ]]),
+            ("sun", N_("Appearance"), [self.appearance]),
             ("clock", N_("Schedule and power"), [[
                 self._row(tr("Automatic backup"), self.schedule),
                 self._row(self.plug),
@@ -411,6 +423,7 @@ class SettingsDialog(QDialog):
         save = bb.button(QDialogButtonBox.Save)
         save.setObjectName("Primary")
         save.setDefault(True)
+        bb.button(QDialogButtonBox.Cancel).setObjectName("Large")
         bb.accepted.connect(self._save)
         bb.rejected.connect(self.reject)
         fl = QHBoxLayout(footer)
@@ -475,6 +488,9 @@ class SettingsDialog(QDialog):
         v.addWidget(label(title, "PageTitle"))
         v.addSpacing(4)
         for rows in sections:
+            if isinstance(rows, QWidget):        # a page that brings its own cards
+                v.addWidget(rows)
+                continue
             card = Card(shadow=False, margins=(20, 16, 20, 16), spacing=12)
             for i, r in enumerate(rows):
                 if i:
@@ -537,6 +553,8 @@ class SettingsDialog(QDialog):
         c.offload_cloud = bool(self.cloud.currentData())
         lang_changed = c.language != self.lang.currentData()
         c.language = self.lang.currentData()
+        lk = self.appearance.look
+        c.theme_mode, c.theme_material, c.theme_accent = lk.mode, lk.material, lk.accent
         c.vault.allow_same_drive = self.same.isChecked()
         c.excludes = [x.strip() for x in self.excl.toPlainText().splitlines() if x.strip()]
         auto_on = self.auto_update.isChecked() and not c.auto_update_check
@@ -550,6 +568,30 @@ class SettingsDialog(QDialog):
         if lang_changed:
             QMessageBox.information(self, "VaultMove", tr("The new language is used after VaultMove restarts."))
         self.accept()
+
+    # ------------------------------------------------------------------ appearance: shown at once, kept on Save
+
+    def _show_look(self, look):
+        if self.ctrl.theme_mgr is not None:
+            self.ctrl.theme_mgr.set_look(look)
+
+    def _theme_changed(self, _dark):
+        for b in self.nav_buttons:
+            b.setIcon(symbol(b._symbol, 16, "subtext"))
+        refresh_symbols(self)
+        self.appearance.refresh_theme()
+
+    def reject(self):
+        self._show_look(self._look_before)
+        super().reject()
+
+    def done(self, r):
+        if self.ctrl.theme_mgr is not None:
+            try:
+                self.ctrl.theme_mgr.changed.disconnect(self._theme_changed)
+            except (RuntimeError, TypeError):
+                pass
+        super().done(r)
 
     def _cloud_changed(self, i):
         if not self.cloud.itemData(i):
@@ -630,6 +672,7 @@ class HistoryDialog(QDialog):
 
     def __init__(self, ctrl, source_id: str, rel_path: str, parent=None):
         super().__init__(parent)
+        material.prepare(self)
         self.setWindowTitle(tr("File history"))
         fit_to_screen(self, 760, 520, center=False)
         v = QVBoxLayout(self)

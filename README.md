@@ -8,6 +8,9 @@ the PC.
   update check: **Settings → Check for Updates** when you click it, plus, only if you turn on **Check for updates
   automatically** (off by default), one request to `api.github.com/repos/12isk/VaultMove` at most once a day.
   Nothing is downloaded without your click.
+* **Cleanup page:** a weekly look for files that apps leave behind (package caches, old installers, crash reports, old
+  temporary files). Nothing is removed until you click **Clean** or switch an item to Auto.
+  It also ranks what else could go on the drive by size, last use and how often you use it.
 * Website: [`website/`](website/), plain HTML/CSS/JS with no build step, published to GitHub Pages by
   `.github/workflows/pages.yml` (needs Settings → Pages → Source: GitHub Actions). Its screenshots come from
   `python tools/site_screenshots.py`. User guide: [docs/user-guide.md](docs/user-guide.md)

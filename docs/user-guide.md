@@ -12,6 +12,7 @@ want, it can also free up space on your PC by removing originals that are alread
 - [5. Restoring files](#5-restoring-files)
 - [6. Updates](#6-updates)
 - [7. Settings worth knowing](#7-settings-worth-knowing)
+- [8. Cleanup](#8-cleanup)
 
 ## 1. Install and set up
 
@@ -123,6 +124,7 @@ Open Settings with the gear icon or Ctrl+, (Ctrl+comma).
 
 | Setting | What it does |
 |---|---|
+| Appearance | Light or dark, what the window is made of (Solid, Soft, Frosted or Glass) and the accent color. Changes show at once; Cancel undoes them. |
 | Back up | How often to back up, from every 15 minutes to once a day. The default is every hour. |
 | Back up when the backup drive is connected | Starts a backup as soon as you plug the drive in. |
 | Start VaultMove with Windows | Starts VaultMove in the tray when you sign in. |
@@ -139,5 +141,32 @@ Settings also has three buttons. **Delete Old Versions…** frees room on the dr
 of every file. **Rebuild Index…** is for when the backup's index is damaged. **Open Log Folder** opens the logs.
 
 For the keyboard shortcuts, press Ctrl+/ in the main window.
+
+## 8. Cleanup
+
+The **Cleanup** page (Ctrl+3) finds files that apps leave behind and can make again: uv, npm and pip caches, old Notion
+installers, crash reports, and temporary files over 7 days old. It doesn't need the backup drive.
+
+Tick what you want to remove and click **Clean**. These files are deleted permanently, not moved to the Recycle Bin.
+Anything recent or in use is kept. The space you get back can be a little different from the size shown.
+
+VaultMove scans once a week, and a scan only looks. You get a notification if 1 GB or more can be cleaned. To have an
+item cleaned after each weekly scan, turn on its **Auto** switch.
+
+**More you can delete** lists app caches, installer leftovers and packages of projects you haven't used for a while, best
+first. Tick what you want and click **Delete**. This is permanent. Your code stays, but you have to install a project's
+packages again before you can run it. Close an app before deleting its cache.
+
+**Your call** lists big files you haven't opened in months, files that look like copies, and old AI models. Your own files
+go to the Recycle Bin, so you can get them back; empty it to free the space. Caches, packages and AI models are deleted
+permanently. Anything in a folder you back up or sync can't be ticked.
+
+**Apps you rarely use** has an **Uninstall** button that opens the app's own uninstaller.
+
+While VaultMove deletes, the button shows the percentage and about how long it still takes. **Stop** finishes the current
+folder first.
+
+**Count app starts** is off by default. When it's on, VaultMove notes which programs are running once a minute, so it
+knows what you really use. The counts stay on your PC, and switching it off deletes them.
 
 More detail: [README](../README.md) · [Safety rules](../SAFETY.md) · [Changelog](../CHANGELOG.md)

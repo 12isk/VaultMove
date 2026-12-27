@@ -10,7 +10,10 @@ from tests.helpers import sha, sha_file
 from vaultmove.core import fsutil, winapi
 from vaultmove.core.excludes import Matcher
 from vaultmove.core.restore import restore_many
-from vaultmove.core.scanner import walk
+from vaultmove.core import reclaim, scanner
+from vaultmove.core.scanner import ScanReport, walk
+
+pytestmark = pytest.mark.usefixtures("walker")      # every rule holds with and without the Rust scanner
 
 
 def _rels(root, patterns=()):
@@ -140,3 +143,95 @@ def test_case_only_rename_is_a_new_state_of_same_file(env):
     cs = idx.copies_of(env.sid, "report.txt")
     idx.close()
     assert len(cs) == 2 and cs[0].rel_path == "report.txt"
+
+
+# ---------------------------------------------------------------- the Rust scanner only saves time
+
+
+def _everything(root, patterns=(), avoid=()):
+    rep = ScanReport([])
+    return list(walk(root, Matcher(patterns), list(avoid), None, rep)), rep
+
+
+def _tree(root):
+    for rel in ["a.txt", "Deep/er/b.bin", "Deep/c.tmp", "node_modules/x/y.js", "vault/copy", "é/日本/😀.txt",
+                "x.vmtmp", "empty/", "$RECYCLE.BIN/z"]:
+        p = os.path.join(root, *rel.split("/"))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        if not rel.endswith("/"):
+            with open(p, "wb") as f:
+                f.write(rel.encode())
+    os.utime(os.path.join(root, "a.txt"), ns=(0, 1_234_567_890_123_456_700))
+
+
+def _both(monkeypatch, root, output=None):
+    """What the backup sees without the Rust scanner, and with it (or with `output` in its place)."""
+    args = (root, ["*.tmp", "node_modules"], [os.path.join(root, "vault")])
+    with monkeypatch.context() as m:
+        m.setattr(reclaim, "scanner_path", lambda: None)
+        plain = _everything(*args)
+    with monkeypatch.context() as m:
+        if output is not None:
+            m.setattr(reclaim, "scanner_path", lambda: "scanner")
+            m.setattr(reclaim, "run_exe", output)
+        return plain, _everything(*args)
+
+
+def test_both_ways_see_exactly_the_same(tmp_path, monkeypatch):
+    _tree(str(tmp_path))
+    plain, fast = _both(monkeypatch, str(tmp_path))
+    assert plain == fast
+    assert [e.rel for e in fast[0]] == ["a.txt", os.path.join("Deep", "er", "b.bin"),
+                                        os.path.join("é", "日本", "😀.txt")]
+
+
+def test_a_broken_scanner_changes_nothing(tmp_path, monkeypatch, walker):
+    if walker != "rust":
+        pytest.skip("needs the Rust scanner")
+    root = str(tmp_path)
+    _tree(root)
+    real = reclaim.run_exe
+    whole = real([reclaim.scanner_path(), "--list", fsutil.lp(root)])
+    assert whole.count(b"\n") > 8
+
+    def fails(cmd, cancel=None):
+        raise OSError("blocked")
+    cut = [whole[:n] for n in range(0, len(whole), 7)]
+    damaged = [b"", b"rubbish", b"\"\"\t[[1]]\n", b"\"\"\t[7]\n", b"\"\"\t{}]\n", b"[]\t[]\n", whole[::-1]]
+    for output in [fails] + [lambda cmd, cancel=None, o=o: o for o in cut + damaged]:
+        plain, fast = _both(monkeypatch, root, output)
+        assert plain == fast
+
+
+def test_unreadable_folder_is_reported_and_its_copies_are_not_marked_gone(env, monkeypatch):
+    env.write("ok/a.txt", b"a")
+    env.write("locked/b.txt", b"b")
+    env.run()
+    real = os.scandir
+    listing = scanner._listings
+
+    def scandir(p="."):
+        if str(p).endswith("locked"):
+            raise PermissionError(13, "Access is denied")
+        return real(p)
+
+    def without_locked(*a):
+        return {k: v for k, v in listing(*a).items() if k != "locked"}     # what the scanner does itself
+    with monkeypatch.context() as m:
+        m.setattr(os, "scandir", scandir)
+        m.setattr(scanner, "_listings", without_locked)
+        r = env.run()
+    assert r.stats.errors == 1
+    idx = env.index()
+    c = idx.current_copy(env.sid, os.path.join("locked", "b.txt"))
+    idx.close()
+    assert c is not None and not c.gone_at
+
+
+def test_a_listing_can_be_cancelled(tmp_path):
+    import threading
+    from vaultmove.core.errors import Cancelled
+    stop = threading.Event()
+    stop.set()
+    with pytest.raises(Cancelled):
+        list(walk(str(tmp_path), Matcher([]), [], stop))

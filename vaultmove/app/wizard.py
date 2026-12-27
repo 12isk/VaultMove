@@ -17,6 +17,7 @@ from ..core.errors import VaultMoveError
 from .screens import fit_to_screen
 from . import icon as icons
 from .backup_tab import validate_new_source
+from . import material
 from .i18n import tr
 from .widgets import Card, Switch, hbox, human_size, label, primary_button
 from .workers import run_async
@@ -327,6 +328,7 @@ class SetupWizard(QDialog):
 
     def __init__(self, ctrl, parent=None, drive_only: bool = False):
         super().__init__(parent)
+        material.prepare(self)
         self.ctrl = ctrl
         self.drive_only = drive_only
         self.setWindowTitle(tr("Set up VaultMove") if not drive_only else tr("Change backup drive"))

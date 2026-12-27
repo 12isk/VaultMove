@@ -80,6 +80,10 @@ class Config:
     start_with_windows: bool = False
     notify_missing_days: int = 7
     language: str = "auto"
+    # Settings > Appearance (app/theme.py Look). Unknown values fall back to the defaults there.
+    theme_mode: str = "auto"          # auto | light | dark
+    theme_material: str = "solid"     # solid | soft | frosted | glass
+    theme_accent: str = "blue"        # a name from theme.ACCENTS, "windows" or "#rrggbb"
     paused: bool = False
     wizard_done: bool = False
     first_use_at: Optional[float] = None
@@ -93,6 +97,11 @@ class Config:
     auto_update_check: bool = False
     last_update_check_at: Optional[float] = None
     update_notified_version: str = ""
+    # Cleanup page (core/cleanup.py). Only the items listed here are cleaned without a click; empty by default.
+    cleanup_auto: list = field(default_factory=list)
+    cleanup_last_scan_at: Optional[float] = None
+    # Opt-in: count app starts (core/usage.py). Kept in usage.json next to the settings, never sent anywhere.
+    usage_tracking: bool = False
 
     # ------------------------------------------------------------------ helpers
 

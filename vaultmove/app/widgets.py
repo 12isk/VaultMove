@@ -5,10 +5,10 @@ from __future__ import annotations
 import datetime as dt
 import time
 
-from PySide6.QtCore import Property, QEasingCurve, QPropertyAnimation, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtCore import Property, QEasingCurve, QPropertyAnimation, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QFrame, QGraphicsDropShadowEffect, QHBoxLayout,
-                               QLabel, QPushButton, QSizePolicy, QToolButton, QVBoxLayout, QWidget)
+                               QLabel, QPushButton, QScrollArea, QSizePolicy, QToolButton, QVBoxLayout, QWidget)
 
 from . import theme
 from .i18n import tr
@@ -80,6 +80,8 @@ class Card(QFrame):
 
     def refresh_theme(self):
         if self._shadow is not None:
+            # A drop shadow shows through a see-through card, so only solid cards have one.
+            self._shadow.setEnabled(theme.effective_material() == "solid")
             # Dark mode shadows ~2x stronger (they are harder to see on dark backgrounds).
             self._shadow.setColor(QColor(0, 0, 0, 60 if theme.is_dark() else 16))
 
@@ -92,6 +94,44 @@ class Card(QFrame):
         else:
             self._layout.addLayout(w, stretch)
         return w
+
+
+class PageScroll(QScrollArea):
+    """A page that scrolls under the floating bar: full width, its cards centred and never wider than MAX_WIDTH."""
+
+    MAX_WIDTH, SIDE = 1180, 20
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWidgetResizable(True)
+        self.setFrameShape(QScrollArea.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        page = QWidget()
+        page.setObjectName("Page")
+        self.setWidget(page)
+        self._inset = 0
+        self._outer = QHBoxLayout(page)
+        inner = QWidget(page)
+        inner.setObjectName("Page")
+        self._outer.addWidget(inner)
+        self.column = QVBoxLayout(inner)
+        self.column.setContentsMargins(0, 0, 0, 0)
+        self.column.setSpacing(16)
+        self._fit()
+
+    def set_inset(self, top: int):
+        """Room at the top for the floating bar."""
+        self._inset = top
+        self._fit()
+
+    def _fit(self):
+        gutter = self.width() - self.viewport().width()      # the scroll bar sits inside the right margin
+        side = max(self.SIDE, (self.width() - self.MAX_WIDTH) // 2)
+        self._outer.setContentsMargins(side, self._inset + 4, max(0, side - gutter), self.SIDE)
+
+    def resizeEvent(self, ev):  # noqa: N802
+        super().resizeEvent(ev)
+        self._fit()
 
 
 def label(text: str = "", obj: str | None = None, wrap: bool = False, parent=None) -> QLabel:
@@ -155,6 +195,21 @@ def refresh_symbols(root: QWidget):
         name = getattr(b, "_symbol", None)
         if name:
             b.setIcon(symbol(name, b.iconSize().width()))
+    for s in root.findChildren(SymbolLabel):
+        s.refresh_theme()
+
+
+class SymbolLabel(QLabel):
+    """A small muted symbol that follows light/dark."""
+
+    def __init__(self, name: str, size: int = 16, parent=None):
+        super().__init__(parent)
+        self._symbol, self._size = name, size
+        self.refresh_theme()
+
+    def refresh_theme(self):
+        from .symbols import render
+        self.setPixmap(render(self._symbol, self._size, theme.color("subtext")))
 
 
 class Toast(QLabel):
@@ -296,6 +351,75 @@ class ActionBar(QFrame):
         return self._shown
 
 
+class LoadingButton(QPushButton):
+    """A button that turns into its own progress display: a spinner and what is happening, e.g. "Deleting 42%"."""
+
+    def __init__(self, text: str = "", primary: bool = False, parent=None):
+        super().__init__(text, parent)
+        if primary:
+            self.setObjectName("Primary")
+        self.setCursor(Qt.PointingHandCursor)
+        self.setFocusPolicy(Qt.TabFocus)
+        self.loading = False
+        self._angle = 0
+        self._spin = QTimer(self)
+        self._spin.setInterval(40)
+        self._spin.timeout.connect(self._turn)
+
+    def set_loading(self, text: str):
+        self.setText(text)
+        if not self.loading:
+            self.loading = True
+            self.setEnabled(False)
+            self._restyle()
+            self._spin.start()
+            self._draw()
+        # Only ever wider while it runs, so a changing number doesn't make it jump.
+        self.setMinimumWidth(max(self.minimumWidth(), self.sizeHint().width()))
+
+    def set_ready(self, text: str, enabled: bool = True):
+        if self.loading:
+            self.loading = False
+            self._spin.stop()
+            self.setIcon(QIcon())
+            self.setMinimumWidth(0)
+            self._restyle()
+        self.setText(text)
+        self.setEnabled(enabled)
+
+    def _restyle(self):
+        self.setProperty("loading", self.loading)
+        self.style().unpolish(self)
+        self.style().polish(self)
+
+    def _turn(self):
+        self._angle = (self._angle + 15) % 360
+        if self.isVisible():
+            self._draw()
+
+    def _draw(self):
+        ratio = self.devicePixelRatioF()
+        pm = QPixmap(round(16 * ratio), round(16 * ratio))
+        pm.setDevicePixelRatio(ratio)
+        pm.fill(Qt.transparent)
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.Antialiasing)
+        c = theme.color("on_accent") if self.objectName() == "Primary" else theme.color("text")
+        faint = QColor(c)
+        faint.setAlpha(60)
+        r = QRectF(2, 2, 12, 12)
+        for colour, start, span in ((faint, 0, 360), (c, -self._angle, 100)):
+            pen = QPen(colour, 2)
+            pen.setCapStyle(Qt.RoundCap)
+            p.setPen(pen)
+            p.drawArc(r, start * 16, span * 16)
+        p.end()
+        icon = QIcon()
+        for mode in (QIcon.Normal, QIcon.Disabled):
+            icon.addPixmap(pm, mode)
+        self.setIcon(icon)
+
+
 class Switch(QAbstractButton):
     """iOS/macOS-style toggle. Space toggles it; it is a checkable button for accessibility."""
 
@@ -348,9 +472,10 @@ class Switch(QAbstractButton):
             int(off.red() + (on.red() - off.red()) * self._pos),
             int(off.green() + (on.green() - off.green()) * self._pos),
             int(off.blue() + (on.blue() - off.blue()) * self._pos),
+            int(off.alpha() + (on.alpha() - off.alpha()) * self._pos),
         )
         if not self.isEnabled():
-            c.setAlpha(110)
+            c.setAlpha(c.alpha() * 110 // 255)
         p.setPen(Qt.NoPen)
         p.setBrush(c)
         p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
@@ -360,7 +485,7 @@ class Switch(QAbstractButton):
         p.setPen(QPen(QColor(0, 0, 0, 30), 0.5))
         p.drawEllipse(QRectF(x, r.y() + 2, d, d))
         if self.hasFocus():
-            p.setPen(QPen(theme.color("accent"), 2))
+            p.setPen(QPen(theme.color("text"), 1.5))
             p.setBrush(Qt.NoBrush)
             p.drawRoundedRect(r.adjusted(-0.5, -0.5, 0.5, 0.5), r.height() / 2, r.height() / 2)
 

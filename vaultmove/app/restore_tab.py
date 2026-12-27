@@ -179,7 +179,8 @@ class RestoreTab(QWidget):
         self._live = False
 
         v = QVBoxLayout(self)
-        v.setContentsMargins(0, 2, 0, 0)
+        v.setContentsMargins(20, 0, 20, 16)
+        self._column = v
         v.setSpacing(12)
 
         self.source = QComboBox()
@@ -267,6 +268,9 @@ class RestoreTab(QWidget):
                   activated=lambda: self.btn_restore_to.isEnabled() and self._restore_to())
         QShortcut(QKeySequence("Ctrl+I"), self, activated=self._history)
         self._update_buttons()
+
+    def set_inset(self, top: int):
+        self._column.setContentsMargins(20, top, 20, 16)
 
     # ------------------------------------------------------------------ loading
 

@@ -51,6 +51,8 @@ class Tray(QSystemTrayIcon):
     def _message_clicked(self):
         if self._shown_key == "update" and self.ctrl.update_available is not None:
             self.ctrl.show_update_dialog()
+        elif self._shown_key == "cleanup":
+            self.ctrl.show_window(tab=2)
         else:
             self.ctrl.show_window()
 

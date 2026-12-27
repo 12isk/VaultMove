@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.3.0
+
+* **New look.** The page switcher, search and settings float at the top while pages scroll beneath them. Buttons are
+  rounder, and each page has one main button.
+* **Themes:** Settings → **Appearance**. Light, dark or the same as Windows; a window made of **Solid**, **Soft**,
+  **Frosted** or **Glass**; and an accent color: eight presets, the Windows color, or your own. Changes show at once,
+  and Cancel undoes them. Text stays readable on any desktop picture, and Solid is used when transparency is off in
+  Windows.
+* **Backups find changes faster.** The Rust scanner now reads the folders, several at once: about half the time on
+  50,000 files or more. Small folders take as long as before.
+* **New Cleanup page.** It finds files that apps leave behind and can make again: uv, npm and pip caches, old Notion
+  installers, crash reports, and temporary files over 7 days old. Tick what you want and click **Clean**. These are
+  deleted permanently, so VaultMove asks first.
+* **Weekly scan.** It only looks. If 1 GB or more can be cleaned you get a notification. Each item also has an
+  **Auto** switch, off by default, that cleans it after the weekly scan.
+* **Kept safe:** only a fixed list of places can be cleaned. Anything in use, your backed-up folders, the backup drive
+  and cloud folders are left alone, and every removal is written to `cleanup.jsonl` next to your settings.
+* **More you can delete:** a fast search of the whole drive finds app caches, installer leftovers and packages of
+  projects you no longer work on, ranked by size, last use and how often you use them. Nothing is ticked for you.
+* **Your call:** big files you haven't opened in months, likely copies, old AI models. Your own files go to the Recycle
+  Bin.
+* **Apps you rarely use**, each with a button that opens its own uninstaller.
+* While it cleans, the page shows the percentage, about how long it still takes, and what happened to each item.
+* **Count app starts** (off by default) makes the ranking more accurate over time. The counts stay on your PC.
+* The search box gets narrower in small windows, so page names are never cut off.
+
 ## 1.2.2
 
 * **Settings has a sidebar.** Pages for General, Schedule and power, Backup, Free up space, Updates and

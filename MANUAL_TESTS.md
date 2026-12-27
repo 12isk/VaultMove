@@ -84,3 +84,17 @@ PowerShell: `(Get-Item C:\VMTest\old.txt).LastWriteTime = (Get-Date).AddDays(-90
     it: no more requests (check with Resource Monitor → Network, or the log line "automatic update check").
 20. **This PC card**: the Back Up page shows the drive(s) of your folders with free space; fill a drive above 90 %
     and the text turns orange ("almost full").
+21. **Cleanup (1.3.0+)**: open Cleanup (Ctrl+3). The first visit scans, and sizes look plausible. Start a tool with
+    `npx` or `uvx`, wait an hour, scan and clean npm/uv: the tool keeps working and its folder is reported as kept.
+    `%APPDATA%\VaultMove\cleanup.jsonl` lists what was removed. Clicking the weekly notification opens this page.
+22. **Suggestions (1.3.0+)**: on the Cleanup page, tick one cache of a closed app and one `node_modules` of an old
+    project, then Delete. Both are gone, the project's code is untouched, and `npm install` brings the packages back.
+    Leave an app open and try to delete its cache: it is kept. Switch on Count app starts, start an app twice, wait a
+    minute each time: `usage.json` shows 2 starts. Switch it off: the file is gone.
+23. **Your call (1.3.0+)**: tick a large file of your own and Delete: it is in the Recycle Bin and can be restored. Delete
+    something big: the button and the top of the page show the same rising percentage, and Stop finishes the current
+    folder. Uninstall on an app asks first, then opens that app's uninstaller.
+24. **Appearance (1.3.0+)**: Settings → Appearance. Try each material in light and dark, move the window over the desktop
+    and scroll: no flicker, text readable, the title bar matches. Cancel brings the old look back, Save keeps it after a
+    restart. Turn transparency off in Windows: Solid is shown. Repeat at 100 % and 200 % scaling, on a second screen, and
+    in Windows high contrast.
