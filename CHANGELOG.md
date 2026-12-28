@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.1
+
+* **Frosted and Glass are real now.** They blur whatever is behind VaultMove, live: other windows, video, the desktop.
+  Where Windows can't do that, they show the blurred desktop picture instead.
+* **Blur slider** in Settings → **Appearance**, for Frosted and Glass: from perfectly clear to very blurred.
+* **Soft works now.** In 1.3.0 the installed app could not read JPEG desktop pictures, so every window material looked
+  like the same plain grey.
+* **More color in light mode.** Dark desktop pictures were almost hidden behind a grey tint. Their colors now show
+  through, and text is as readable as before.
+
 ## 1.3.0
 
 * **New look.** The page switcher, search and settings float at the top while pages scroll beneath them. Buttons are

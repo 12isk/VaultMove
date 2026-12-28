@@ -11,7 +11,7 @@ can make text unreadable. Widgets never hard-code colours: they use objectNames 
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from string import Template
 
 from PySide6.QtCore import QObject, Qt, Signal
@@ -37,7 +37,7 @@ LIGHT = {
     "button": "rgba(120,120,128,0.14)", "button_hover": "rgba(120,120,128,0.22)",
     "button_pressed": "rgba(120,120,128,0.32)",
     "segment_on": "#ffffff", "track": "rgba(120,120,128,0.20)",
-    "scroll": "rgba(0,0,0,0.24)", "disabled": "#a0a0a5", "meter": "#8e8e93",
+    "slider_edge": "rgba(0,0,0,0.28)", "scroll": "rgba(0,0,0,0.24)", "disabled": "#a0a0a5", "meter": "#8e8e93",
     "danger": "#d70f26", "success": "#248a3d", "warning": "#a84700",
     "badge_local_bg": "rgba(52,199,89,0.14)", "badge_local_fg": "#1d7a37",
     "badge_old_bg": "rgba(0,0,0,0.06)", "badge_old_fg": "#5f5f64",
@@ -52,7 +52,7 @@ DARK = {
     "button": "rgba(255,255,255,0.11)", "button_hover": "rgba(255,255,255,0.17)",
     "button_pressed": "rgba(255,255,255,0.24)",
     "segment_on": "rgba(255,255,255,0.18)", "track": "rgba(255,255,255,0.16)",
-    "scroll": "rgba(255,255,255,0.28)", "disabled": "#6c6c70", "meter": "#a1a1a6",
+    "slider_edge": "rgba(0,0,0,0.40)", "scroll": "rgba(255,255,255,0.28)", "disabled": "#6c6c70", "meter": "#a1a1a6",
     "danger": "#ff6961", "success": "#30d158", "warning": "#ffb340",
     "badge_local_bg": "rgba(48,209,88,0.18)", "badge_local_fg": "#5fe07c",
     "badge_old_bg": "rgba(255,255,255,0.08)", "badge_old_fg": "#a8a8ae",
@@ -79,18 +79,25 @@ SURFACES = {
 }
 
 
+# Frosted and Glass can have anything behind them, from black to white. Stronger text allows a weaker tint. The second value is
+# the worst background a card can end up with, for text in the accent and status colours.
+GLASS_TEXT = {False: ("#2a2a2c", "#d6d6d8"), True: ("#dedee2", "#626264")}
+
+
 @dataclass(frozen=True)
 class Look:
     mode: str = "auto"
     material: str = material.SOLID
     accent: str = "blue"
+    blur: int = 50
 
     @classmethod
     def from_config(cls, cfg) -> "Look":
         """A settings file edited by hand, or from a newer version, falls back to the defaults."""
         return cls(cfg.theme_mode if cfg.theme_mode in MODES else "auto",
                    cfg.theme_material if cfg.theme_material in material.MATERIALS else material.SOLID,
-                   cfg.theme_accent if valid_accent(cfg.theme_accent) else "blue")
+                   cfg.theme_accent if valid_accent(cfg.theme_accent) else "blue",
+                   cfg.theme_blur if type(cfg.theme_blur) is int and 0 <= cfg.theme_blur <= 100 else 50)
 
     @property
     def dark(self) -> bool | None:
@@ -105,10 +112,16 @@ def valid_accent(a) -> bool:
 # ---------------------------------------------------------------------- contrast
 
 
+def _linear(v: float) -> float:
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def luminance(r: float, g: float, b: float) -> float:
+    return 0.2126 * _linear(r) + 0.7152 * _linear(g) + 0.0722 * _linear(b)
+
+
 def _luminance(c: QColor) -> float:
-    def lin(v):
-        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
-    return 0.2126 * lin(c.redF()) + 0.7152 * lin(c.greenF()) + 0.0722 * lin(c.blueF())
+    return luminance(c.redF(), c.greenF(), c.blueF())
 
 
 def contrast(a: QColor, b: QColor) -> float:
@@ -135,7 +148,7 @@ def accent_base(accent: str, dark: bool) -> QColor:
     return QColor(ACCENTS[accent][dark] if accent in ACCENTS else accent)
 
 
-def accent_tokens(accent: str, dark: bool) -> dict:
+def accent_tokens(accent: str, dark: bool, behind: str | None = None) -> dict:
     """Fill, label on the fill, and text in the accent colour, each at 4.5:1 or better."""
     white, ink, black = QColor("#ffffff"), QColor("#1d1d1f"), QColor("#000000")
     base = accent_base(accent, dark)
@@ -148,7 +161,7 @@ def accent_tokens(accent: str, dark: bool) -> dict:
     if dark:                            # a very dark custom colour must still show on a dark window
         fill = _until(fill, white, QColor("#232326"), 1.8)
         on = white if contrast(fill, white) >= contrast(fill, ink) else ink
-    text = _until(base, white if dark else black, QColor("#3a3a3c" if dark else "#f2f2f7"), 4.5)
+    text = _until(base, white if dark else black, QColor(behind or ("#3a3a3c" if dark else "#f2f2f7")), 4.5)
     away = black if on == white else white     # hover and pressed never lower the label's contrast
     r, g, b = fill.red(), fill.green(), fill.blue()
     return {
@@ -165,7 +178,12 @@ def build_tokens(look: Look, dark: bool) -> dict:
     names = ("card", "bar", "glass", "rim", "blur")
     t.update(zip(names, SURFACES[look.material, dark]))
     t["blur"] = str(t["blur"])
-    t.update(accent_tokens(look.accent, dark))
+    behind = None
+    if look.material in (material.FROSTED, material.GLASS):
+        t["subtext"], behind = GLASS_TEXT[dark]
+        for role in ("danger", "success", "warning"):
+            t[role] = _until(QColor(t[role]), QColor("#ffffff" if dark else "#000000"), QColor(behind), 4.5).name()
+    t.update(accent_tokens(look.accent, dark, behind))
     return t
 
 
@@ -260,6 +278,15 @@ QProgressBar { background: $track; border: none; border-radius: 3px; max-height:
 QProgressBar::chunk { background: $accent; border-radius: 3px; }
 QProgressBar#Thin { max-height: 4px; min-height: 4px; border-radius: 2px; }
 QProgressBar#Thin::chunk { background: $meter; border-radius: 2px; }
+
+QSlider { background: transparent; min-height: 26px; }
+QSlider::groove:horizontal { background: $track; height: 4px; border-radius: 2px; }
+QSlider::sub-page:horizontal { background: $accent; height: 4px; border-radius: 2px; }
+QSlider::sub-page:horizontal:disabled { background: $track; }
+QSlider::handle:horizontal { background: #ffffff; border: 1px solid $slider_edge; width: 18px; margin: -8px 0;
+    border-radius: 10px; }
+QSlider::handle:horizontal:focus { border: 2px solid $accent_text; width: 16px; }
+QSlider::handle:horizontal:disabled { background: $tertiary; border-color: $edge; }
 
 QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
 QScrollBar::handle:vertical { background: $scroll; border-radius: 3px; min-height: 30px; }
@@ -461,6 +488,12 @@ class ThemeManager(QObject):
         apply(self.app, _dark)
 
     def set_look(self, new_look: Look):
-        if new_look != _look:
+        global _look
+        if new_look == _look:
+            return
+        if replace(new_look, blur=_look.blur) == _look:      # the slider: no need to style every widget again
+            _look = new_look
+            material.blur_changed()
+        else:
             self._apply(new_look)
             self.changed.emit(_dark)

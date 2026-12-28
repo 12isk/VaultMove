@@ -124,7 +124,7 @@ Open Settings with the gear icon or Ctrl+, (Ctrl+comma).
 
 | Setting | What it does |
 |---|---|
-| Appearance | Light or dark, what the window is made of (Solid, Soft, Frosted or Glass) and the accent color. Changes show at once; Cancel undoes them. |
+| Appearance | Light or dark, what the window is made of (Solid, Soft, Frosted or Glass), how strong the blur is, and the accent color. Changes show at once; Cancel undoes them. |
 | Back up | How often to back up, from every 15 minutes to once a day. The default is every hour. |
 | Back up when the backup drive is connected | Starts a backup as soon as you plug the drive in. |
 | Start VaultMove with Windows | Starts VaultMove in the tray when you sign in. |

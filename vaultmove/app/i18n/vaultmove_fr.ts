@@ -56,16 +56,20 @@
         <translation>Givré</translation>
     </message>
     <message>
-        <source>Your desktop picture, strongly blurred.</source>
-        <translation>Votre fond d’écran, très flouté.</translation>
+        <source>The windows behind VaultMove, strongly blurred.</source>
+        <translation>Les fenêtres derrière VaultMove, très floutées.</translation>
     </message>
     <message>
         <source>Glass</source>
         <translation>Verre</translation>
     </message>
     <message>
-        <source>The clearest. Pages also show through the controls at the top.</source>
-        <translation>Le plus transparent. Les pages se voient aussi à travers les boutons du haut.</translation>
+        <source>The windows behind VaultMove, lightly blurred. The clearest.</source>
+        <translation>Les fenêtres derrière VaultMove, légèrement floutées. Le plus clair.</translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation>Flou</translation>
     </message>
     <message>
         <source>Transparency is off in Windows (Settings → Personalization → Colors), so Solid is shown.</source>

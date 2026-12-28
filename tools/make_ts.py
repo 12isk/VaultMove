@@ -154,13 +154,14 @@ FR = {
     "Soft": "Doux",
     "A hint of your desktop picture’s colors.": "Une touche des couleurs de votre fond d’écran.",
     "Frosted": "Givré",
-    "Your desktop picture, strongly blurred.": "Votre fond d’écran, très flouté.",
+    "The windows behind VaultMove, strongly blurred.": "Les fenêtres derrière VaultMove, très floutées.",
     "Glass": "Verre",
-    "The clearest. Pages also show through the controls at the top.":
-        "Le plus transparent. Les pages se voient aussi à travers les boutons du haut.",
+    "The windows behind VaultMove, lightly blurred. The clearest.":
+        "Les fenêtres derrière VaultMove, légèrement floutées. Le plus clair.",
     "Transparency is off in Windows (Settings → Personalization → Colors), so Solid is shown.":
         "La transparence est désactivée dans Windows (Paramètres → Personnalisation → Couleurs) : "
         "l’aspect Opaque est affiché.",
+    "Blur": "Flou",
     "Accent color": "Couleur d’accentuation",
     "Custom…": "Personnalisée…",
     "%1. Darkened or lightened where needed, so text stays readable.":

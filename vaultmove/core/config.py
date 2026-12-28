@@ -83,6 +83,7 @@ class Config:
     # Settings > Appearance (app/theme.py Look). Unknown values fall back to the defaults there.
     theme_mode: str = "auto"          # auto | light | dark
     theme_material: str = "solid"     # solid | soft | frosted | glass
+    theme_blur: int = 50              # how much Frosted and Glass blur, 0 to 100; 50 is the usual amount
     theme_accent: str = "blue"        # a name from theme.ACCENTS, "windows" or "#rrggbb"
     paused: bool = False
     wizard_done: bool = False

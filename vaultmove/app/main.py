@@ -149,6 +149,18 @@ def selftest(out_path: str) -> int:
         scanner = reclaim.scanner_path()
         lines.append("scanner: " + ("missing" if scanner is None else
                                     f"{reclaim.run_scanner(scanner, [tmp], min_bytes=1)[2]['dirs']} folders"))
+        # The see-through materials need JPEG, a separate file that the packaging once left out.
+        from PySide6.QtCore import QSize
+        from PySide6.QtGui import QColor, QImage, QImageReader
+        jpeg = b"jpeg" in [bytes(f.data()) for f in QImageReader.supportedImageFormats()]
+        if jpeg:
+            pic, name = QImage(QSize(64, 64), QImage.Format_RGB32), os.path.join(tmp, "picture.jpg")
+            pic.fill(QColor("#cc2200"))
+            jpeg = pic.save(name) and not QImage(name).isNull()
+        lines.append(f"reads JPEG pictures: {jpeg}")
+        tm.set_look(theme.Look("light", "glass", "blue"))
+        app.processEvents()
+        lines.append(f"blurs what is behind windows: {ctrl.window._material.clear}")       # not on every PC
         # A made-up scan: the self-test must not read this PC's app data.
         ctrl.cleanup_scan = cleanup.ScanResult([cleanup.ItemScan("npm", 1000, 1)], [cleanup.BigFolder(tmp, 1000)], 1.0,
                                                [reclaim.Suggestion(tmp, "cache", 10 ** 9, 30, .95, verdict="delete")])
@@ -170,7 +182,7 @@ def selftest(out_path: str) -> int:
         ctx = ssl.create_default_context()
         certs = len(ctx.get_ca_certs()) + len(ssl.enum_certificates("ROOT"))
         lines.append(f"updater: {ssl.OPENSSL_VERSION}; root certs: {certs}; mode: {update.install_mode()}")
-        ok = done.get("status") == "ok" and certs > 0 and (scanner is not None or not getattr(sys, "frozen", False))
+        ok = done.get("status") == "ok" and certs > 0 and jpeg and (scanner is not None or not getattr(sys, "frozen", False))
         lines.append("RESULT " + ("OK" if ok else "FAIL"))
     except Exception:
         lines.append(traceback.format_exc())

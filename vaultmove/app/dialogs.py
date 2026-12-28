@@ -554,7 +554,7 @@ class SettingsDialog(QDialog):
         lang_changed = c.language != self.lang.currentData()
         c.language = self.lang.currentData()
         lk = self.appearance.look
-        c.theme_mode, c.theme_material, c.theme_accent = lk.mode, lk.material, lk.accent
+        c.theme_mode, c.theme_material, c.theme_accent, c.theme_blur = lk.mode, lk.material, lk.accent, lk.blur
         c.vault.allow_same_drive = self.same.isChecked()
         c.excludes = [x.strip() for x in self.excl.toPlainText().splitlines() if x.strip()]
         auto_on = self.auto_update.isChecked() and not c.auto_update_check

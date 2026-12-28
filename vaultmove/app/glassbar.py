@@ -64,7 +64,8 @@ class FloatingBar(QWidget):
         if not blur:
             return None
         body, w, h = self._page().widget(), self.width(), self.height()
-        small = QImage(max(1, w // 2), max(1, h // 2), QImage.Format_RGB32)
+        small = QImage(max(1, w // 2), max(1, h // 2), QImage.Format_ARGB32_Premultiplied)
+        small.fill(Qt.transparent)
         p = QPainter(small)
         p.scale(small.width() / w, small.height() / h)
         material.paint(p, self, self.rect())
@@ -82,20 +83,30 @@ class FloatingBar(QWidget):
         pm.fill(Qt.transparent)
         p = QPainter(pm)
         material.paint(p, self, self.rect())
+        p.setCompositionMode(QPainter.CompositionMode_DestinationIn)
+        p.fillRect(self.rect(), self._fade())
+        p.end()
+        return pm
+
+    def _fade(self) -> QLinearGradient:
         g = QLinearGradient(0, 0, 0, self.height())
         for at, a in ((0, 255), (.55, 245), (.8, 150), (1, 0)):
             g.setColorAt(at, QColor(0, 0, 0, a))
-        p.setCompositionMode(QPainter.CompositionMode_DestinationIn)
-        p.fillRect(self.rect(), g)
-        p.end()
-        return pm
+        return g
 
     # ------------------------------------------------------------------ painting
 
     def paintEvent(self, _e):  # noqa: N802
         p = QPainter(self)
         p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
-        if self._veil is not None:
+        if self._veil is not None and material.is_clear(self):
+            # See-through paint can't cover the page, so take the page away first, then put the glass there.
+            p.setCompositionMode(QPainter.CompositionMode_DestinationOut)
+            p.fillRect(self.rect(), self._fade())
+            p.setCompositionMode(QPainter.CompositionMode_Plus)
+            p.drawPixmap(0, 0, self._veil)
+            p.setCompositionMode(QPainter.CompositionMode_SourceOver)
+        elif self._veil is not None:
             p.drawPixmap(0, 0, self._veil)
         for w in self.capsules():
             if w.isVisible():
@@ -114,7 +125,9 @@ class FloatingBar(QWidget):
         p.setPen(Qt.NoPen)
         if self._under is not None:
             p.setClipPath(shape)
+            p.setCompositionMode(QPainter.CompositionMode_Source)
             p.drawImage(QRectF(self.rect()), self._under)
+            p.setCompositionMode(QPainter.CompositionMode_SourceOver)
             p.setClipping(False)
         p.setBrush(theme.color("glass"))
         p.drawPath(shape)

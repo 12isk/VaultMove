@@ -1,14 +1,16 @@
-"""What the window is made of. See-through materials show the desktop picture, blurred, behind the page.
+"""What the window is made of. All but solid let something behind the page show through.
 
     solid    opaque
     soft     a hint of the desktop picture's colours
-    frosted  the picture, strongly blurred
-    glass    the picture, lightly blurred; the floating controls are clear with a bright rim
+    frosted  the windows behind, strongly blurred
+    glass    the windows behind, lightly blurred; the floating controls are clear with a bright rim
 
-VaultMove draws this itself instead of asking Windows (Mica, Acrylic). Windows replaces those with flat grey
-whenever it likes, reporting success, and it did so on the first PC this was tried on. Drawing it here also
-means the picture behind the text is known, so its tint can be made strong enough for the text to stay
-readable (`_tint`). The price: only the desktop shows through, not other windows.
+Windows' own materials (Mica, Acrylic) are not used: Windows replaces them with flat grey whenever it likes,
+reporting success, and it did so on the first PC this was tried on. app/blur.py builds the blur itself. What is
+behind can't be known, so the tint (`_CLEAR`) and theme.GLASS_TEXT are readable over pure black and pure white.
+
+Where that blur doesn't work, frosted and glass fall back to what soft always uses: the desktop picture, blurred
+and tinted here. Its colours are known, so the tint is only as strong as the text needs (`_tint`).
 
 The picture is read from the local file Windows itself uses, and only while a window needs it.
 """
@@ -17,6 +19,7 @@ from __future__ import annotations
 
 import os
 import sys
+import weakref
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QImageReader, QPainter
@@ -25,8 +28,10 @@ from PySide6.QtWidgets import QApplication, QWidget
 SOLID, SOFT, FROSTED, GLASS = MATERIALS = ("solid", "soft", "frosted", "glass")
 
 # material -> (size of the blur in pixels, least tint in light mode, least tint in dark mode)
-_LOOK = {SOFT: (260, .84, .82), FROSTED: (110, .62, .62), GLASS: (34, .44, .46)}
+_LOOK = {SOFT: (260, .70, .82), FROSTED: (110, .34, .62), GLASS: (34, .06, .46)}
 _TINT = {False: "#f2f2f7", True: "#161618"}
+# see-through windows: material -> (radius of the blur, tint in light mode, tint in dark mode)
+_CLEAR = {FROSTED: (38, .72, .82), GLASS: (11, .62, .74)}
 CARD = {False: ("#ffffff", .62), True: ("#ffffff", .08)}     # what cards add on top (theme.SURFACES)
 _READABLE = 4.6
 _SCALE = 2          # the finished picture is kept at half size: it is blurred anyway
@@ -75,8 +80,13 @@ def wallpaper() -> str | None:
     ctypes.windll.user32.SystemParametersInfoW(0x73, len(buf), buf, 0)      # SPI_GETDESKWALLPAPER
     if buf.value and os.path.isfile(buf.value):
         return buf.value
+    return _windows_copy() if buf.value else None
+
+
+def _windows_copy() -> str | None:
+    """The JPEG that Windows itself made of the desktop picture."""
     copy = os.path.join(os.environ.get("APPDATA", ""), r"Microsoft\Windows\Themes\TranscodedWallpaper")
-    return copy if buf.value and os.path.isfile(copy) else None
+    return copy if os.path.isfile(copy) else None
 
 
 def desktop_colour() -> str:
@@ -93,8 +103,10 @@ def desktop_colour() -> str:
 def _load(size: QSize) -> QImage:
     """The desktop picture filling `size`, cropped like Windows' "Fill"."""
     path = wallpaper()
-    if path:
-        r = QImageReader(path)
+    for file in (path, path and _windows_copy()):      # the original may be of a kind Qt can't read (HEIC, WebP)
+        if not file:
+            continue
+        r = QImageReader(file)
         r.setDecideFormatFromContent(True)       # Windows' own copy has no extension
         full = r.size()
         if full.isValid():                       # decode small: a 4K picture would cost 33 MB for nothing
@@ -118,7 +130,36 @@ def _vivid(img: QImage) -> QImage:
     return img
 
 
-def blurred(img: QImage, radius: int, vivid: bool = False) -> QImage:
+def _bright(img: QImage, text: QColor) -> QImage:
+    """For light mode: every spot just light enough for `text`, in its own colour.
+
+    A tint strong enough for the darkest spot would turn the whole picture grey. Also only for tiny pictures.
+    """
+    from .theme import luminance
+    ink = luminance(*text.getRgbF()[:3]) + .05
+    for y in range(img.height()):
+        for x in range(img.width()):
+            h, s, v, _a = img.pixelColor(x, y).getHsvF()
+            s *= .6 * min(1.0, v / .12)       # softer when bright, and near black has no real hue
+            c = QColor.fromHsvF(max(0.0, h), s, max(v, .9))
+            need = min(1.0, (_READABLE + .15 + v) * ink - .05)                   # light spots stay the lighter ones
+            r, g, b, _a = c.getRgbF()
+            lo, hi = 0.0, 1.0                                                    # how much white to add
+            if luminance(r, g, b) >= need:
+                hi = 0.0
+            else:
+                for _ in range(6):
+                    t = (lo + hi) / 2
+                    if luminance(r + (1 - r) * t, g + (1 - g) * t, b + (1 - b) * t) < need:
+                        lo = t
+                    else:
+                        hi = t
+            c = QColor.fromRgbF(r + (1 - r) * hi, g + (1 - g) * hi, b + (1 - b) * hi)
+            img.setPixelColor(x, y, c)
+    return img
+
+
+def blurred(img: QImage, radius: int, vivid: bool = False, text: QColor | None = None) -> QImage:
     """Shrink, then grow back in steps of two: close to a Gaussian blur, for a fraction of the work."""
     w, h, sizes = img.width(), img.height(), []
     while radius >= 2 and min(w, h) > 2:
@@ -127,6 +168,8 @@ def blurred(img: QImage, radius: int, vivid: bool = False) -> QImage:
         img = img.scaled(w, h, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
     if vivid:
         img = _vivid(img)
+    if text is not None:
+        img = _bright(img, text)
     for w, h in reversed(sizes):
         img = img.scaled(w, h, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
     return img
@@ -166,10 +209,11 @@ class _Backdrop:
             stamp = os.stat(path).st_mtime_ns if path else desktop_colour()
         except OSError:
             stamp = None
-        key = (geo.size(), kind, dark, path, stamp)
+        strength = 1 if kind == SOFT else round(_strength(), 1)
+        key = (geo.size(), kind, dark, path, stamp, strength)
         if key != self.key:
             blur, light, dim = _LOOK[kind]
-            img = blurred(_load(geo.size() / _SCALE), blur // _SCALE, vivid=True)
+            img = blurred(_load(geo.size() / _SCALE), max(1, int(blur * strength) // _SCALE), vivid=True, text=None if dark else text)
             p = QPainter(img)
             c = QColor(_TINT[dark])
             c.setAlphaF(_tint(img, dim if dark else light, dark, text))
@@ -187,10 +231,31 @@ def forget():
     _backdrop.key = _backdrop.image = None
 
 
+def _strength() -> float:
+    """What the blur slider multiplies the usual blur by: 0 at the left end, 1 in the middle, 3 at the right end."""
+    from . import theme
+    return (theme.look().blur / 50) ** 1.585
+
+
+def is_clear(w: QWidget) -> bool:
+    """Is this widget in a window that really lets the windows behind it show?"""
+    from . import theme
+    painter = getattr(w.window(), "_material", None)
+    return theme.effective_material() in _CLEAR and painter is not None and painter.clear
+
+
 def paint(p: QPainter, w: QWidget, r: QRect):
     """Fill the part `r` of `w` with whatever is behind the window there."""
     from . import theme
     kind = theme.effective_material()
+    if is_clear(w):
+        c = QColor(_TINT[theme.is_dark()])
+        c.setAlphaF(_CLEAR[kind][2 if theme.is_dark() else 1])
+        p.save()
+        p.setCompositionMode(QPainter.CompositionMode_Source)
+        p.fillRect(r, c)
+        p.restore()
+        return
     if kind == SOLID:
         p.fillRect(r, theme.color("bg_solid"))
         return
@@ -201,6 +266,8 @@ def paint(p: QPainter, w: QWidget, r: QRect):
     # A window partly off the screen repeats the edge instead of leaving a hole.
     x = min(max(0, at.x()), max(0, geo.width() - r.width()))
     y = min(max(0, at.y()), max(0, geo.height() - r.height()))
+    if r.width() > geo.width() or r.height() > geo.height():      # stretched over two screens
+        p.fillRect(r, theme.color("bg_solid"))
     p.save()
     p.setRenderHint(QPainter.SmoothPixmapTransform)
     p.drawImage(QRectF(r), img, QRectF(x / _SCALE, y / _SCALE, r.width() / _SCALE, r.height() / _SCALE))
@@ -212,6 +279,8 @@ def caption_colour(w: QWidget) -> QColor:
     from . import theme
     if theme.effective_material() == SOLID:
         return theme.color("bg_solid")
+    if is_clear(w):
+        return QColor(_TINT[theme.is_dark()])
     line = QImage(64, 1, QImage.Format_RGB32)
     p = QPainter(line)
     p.scale(64 / max(1, w.width()), 1 / 8)
@@ -223,15 +292,24 @@ def caption_colour(w: QWidget) -> QColor:
 # ---------------------------------------------------------------------- windows
 
 
+_painters = weakref.WeakSet()
+
+
 class _Painter(QObject):
     """Paints the material behind everything in one window, and again when the window moves."""
 
     def __init__(self, w: QWidget):
         super().__init__(w)
         self.w = w
+        self.clear = False           # is the window see-through now?
+        self._blur = self._blur_for = None
+        if os.name == "nt":
+            w.setAttribute(Qt.WA_TranslucentBackground)       # only possible before the window exists
         self._caption = None
         self._moved = QTimer(self, singleShot=True, interval=16, timeout=self.refresh)
         w.installEventFilter(self)
+        w.destroyed.connect(self._stop)
+        _painters.add(self)
 
     def eventFilter(self, obj, ev):  # noqa: N802
         t = ev.type()
@@ -239,15 +317,54 @@ class _Painter(QObject):
             p = QPainter(self.w)
             paint(p, self.w, ev.rect())
             p.end()
+        elif t in (QEvent.Hide, QEvent.Resize, QEvent.WindowStateChange):
+            self._follow()
         elif t == QEvent.Move:
+            self._follow()
             from . import theme
             if theme.effective_material() != SOLID and not self._moved.isActive():
                 self._moved.start()
         elif t in (QEvent.Show, QEvent.WindowActivate):
             self.refresh()               # the desktop picture may have changed meanwhile
+            _follow_all()                # activating a dialog also raises the window it belongs to
         return False
 
+    def _follow(self):
+        if self._blur is not None:
+            try:
+                self._blur.follow(self.w.isVisible() and not self.w.isMinimized())
+            except RuntimeError:         # the window is being destroyed
+                self._stop()
+
+    def _stop(self, *_):
+        if self._blur is not None:
+            self._blur.close()
+        self._blur = self._blur_for = None
+
+    def _see_through(self):
+        """Start, change or stop the blur behind the window, to match the look."""
+        from . import blur, theme
+        kind = theme.effective_material()
+        if os.name != "nt" or not self.w.isVisible() and self._blur is None:
+            return
+        if QApplication.platformName() != "windows":           # tests: see-through, with nothing to blur
+            self.clear = kind in _CLEAR
+            return
+        want = int(self.w.winId()) if kind in _CLEAR else None
+        radius = _CLEAR[kind][0] * self.w.devicePixelRatioF() * _strength() if want else 0
+        if want == self._blur_for:
+            if self._blur is not None:
+                self._blur.set_radius(radius)
+            return
+        self._stop()
+        if want is not None and _let_through(self.w):
+            self._blur = blur.behind(want, radius)
+            blur.on_desktop_switch(_follow_all)
+            self._follow()
+        self._blur_for, self.clear = want, self._blur is not None
+
     def refresh(self):
+        self._see_through()
         self.w.update()
         for bar in self.w.findChildren(QWidget, "TopBar"):
             bar.refresh()
@@ -265,6 +382,43 @@ class _Painter(QObject):
         from ctypes import wintypes
         v = ctypes.c_uint(c.red() | c.green() << 8 | c.blue() << 16)
         ctypes.windll.dwmapi.DwmSetWindowAttribute(wintypes.HWND(int(self.w.winId())), 35, ctypes.byref(v), 4)
+
+
+def blur_changed():
+    """The blur slider moved."""
+    for painter in list(_painters):
+        try:
+            painter._see_through()
+            if not painter.clear:        # the blurred desktop picture has to be painted again
+                painter.refresh()
+        except RuntimeError:             # the window is being destroyed
+            pass
+
+
+def _follow_all():
+    for painter in list(_painters):
+        painter._follow()
+
+
+def _let_through(w: QWidget) -> bool:
+    """Make Windows respect the transparency of a window with a normal title bar (it draws black otherwise)."""
+    if QApplication.platformName() != "windows":
+        return True
+    import ctypes
+    from ctypes import wintypes
+
+    class BlurBehind(ctypes.Structure):      # despite the name, Windows 8 and later only mix, without blur
+        _fields_ = [("dwFlags", wintypes.DWORD), ("fEnable", wintypes.BOOL), ("hRgnBlur", wintypes.HANDLE),
+                    ("fTransitionOnMaximized", wintypes.BOOL)]
+    gdi = ctypes.WinDLL("gdi32")
+    gdi.CreateRectRgn.restype = wintypes.HANDLE
+    gdi.DeleteObject.argtypes = [wintypes.HANDLE]
+    nothing = gdi.CreateRectRgn(0, 0, -1, -1)
+    try:
+        return ctypes.windll.dwmapi.DwmEnableBlurBehindWindow(
+            wintypes.HWND(int(w.winId())), ctypes.byref(BlurBehind(3, True, nothing, False))) == 0
+    finally:
+        gdi.DeleteObject(nothing)
 
 
 def prepare(w: QWidget):

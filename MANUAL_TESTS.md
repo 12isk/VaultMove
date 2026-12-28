@@ -97,4 +97,5 @@ PowerShell: `(Get-Item C:\VMTest\old.txt).LastWriteTime = (Get-Date).AddDays(-90
 24. **Appearance (1.3.0+)**: Settings → Appearance. Try each material in light and dark, move the window over the desktop
     and scroll: no flicker, text readable, the title bar matches. Cancel brings the old look back, Save keeps it after a
     restart. Turn transparency off in Windows: Solid is shown. Repeat at 100 % and 200 % scaling, on a second screen, and
-    in Windows high contrast.
+    in Windows high contrast. Frosted and Glass (1.3.1+): drag and resize over other windows, snap, maximise, minimise,
+    switch virtual desktop, open Settings, quit: the blur stays exactly behind the window and never remains alone.

@@ -9,8 +9,8 @@ from dataclasses import replace
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QColorDialog, QHBoxLayout, QSizePolicy, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QColorDialog, QHBoxLayout, QSizePolicy, QSlider,
+                               QVBoxLayout, QWidget)
 
 from . import material, theme
 from .i18n import N_, tr
@@ -20,8 +20,8 @@ from .widgets import Card, SegmentBar, label
 MATERIALS = {
     material.SOLID: (N_("Solid"), N_("Opaque and the easiest to read. Uses the least power.")),
     material.SOFT: (N_("Soft"), N_("A hint of your desktop picture’s colors.")),
-    material.FROSTED: (N_("Frosted"), N_("Your desktop picture, strongly blurred.")),
-    material.GLASS: (N_("Glass"), N_("The clearest. Pages also show through the controls at the top.")),
+    material.FROSTED: (N_("Frosted"), N_("The windows behind VaultMove, strongly blurred.")),
+    material.GLASS: (N_("Glass"), N_("The windows behind VaultMove, lightly blurred. The clearest.")),
 }
 ACCENTS = {"blue": N_("Blue"), "indigo": N_("Indigo"), "purple": N_("Purple"), "pink": N_("Pink"),
            "orange": N_("Orange"), "green": N_("Green"), "teal": N_("Teal"), "graphite": N_("Graphite")}
@@ -150,6 +150,11 @@ class Swatch(_Choice):
             p.drawEllipse(c, 16, 16)
 
 
+class _Slider(QSlider):
+    def wheelEvent(self, e):  # noqa: N802
+        e.ignore()               # scrolling the page must not change the setting
+
+
 class AppearancePanel(QWidget):
     """The cards of the page. `look` is the choice so far; `lookChanged` asks for it to be shown."""
 
@@ -191,6 +196,22 @@ class AppearancePanel(QWidget):
         card.add(row)
         self.about = label("", "Subtle", wrap=True)
         card.add(self.about)
+        self.blur = _Slider(Qt.Horizontal)
+        self.blur.setRange(0, 100)
+        self.blur.setPageStep(10)
+        self.blur.setValue(look.blur)
+        self.blur.setAccessibleName(tr("Blur"))
+        self.blur.valueChanged.connect(lambda n: self._pick(blur=n))
+        self.blur_name = label(tr("Blur"))
+        self.blur_value = label("", "Subtle")
+        self.blur_value.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.blur_value.setMinimumWidth(44)
+        row = QHBoxLayout()
+        row.setSpacing(14)
+        row.addWidget(self.blur_name)
+        row.addWidget(self.blur, 1)
+        row.addWidget(self.blur_value)
+        card.add(row)
         v.addWidget(card)
 
         card = Card(shadow=False, margins=(20, 16, 20, 16), spacing=10)
@@ -238,6 +259,9 @@ class AppearancePanel(QWidget):
         if m != material.SOLID and not material.allowed():
             text = tr("Transparency is off in Windows (Settings → Personalization → Colors), so Solid is shown.")
         self.about.setText(text)
+        self.blur_value.setText(f"{self.look.blur} %")
+        for w in (self.blur_name, self.blur, self.blur_value):
+            w.setEnabled(m in (material.FROSTED, material.GLASS) and material.allowed())
         a = self.look.accent
         name = tr(ACCENTS[a]) if a in ACCENTS else tr("Same as Windows") if a == "windows" else a.upper()
         self.accent_name.setText(tr("%1. Darkened or lightened where needed, so text stays readable.").replace(

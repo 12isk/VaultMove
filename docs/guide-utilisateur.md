@@ -137,7 +137,7 @@ Ouvrez les Réglages avec l’icône d’engrenage ou Ctrl+, (Ctrl+virgule).
 
 | Réglage | Effet |
 |---|---|
-| Apparence | Clair ou sombre, la matière des fenêtres (Opaque, Doux, Givré ou Verre) et la couleur d’accentuation. Les changements se voient tout de suite ; Annuler les retire. |
+| Apparence | Clair ou sombre, la matière des fenêtres (Opaque, Doux, Givré ou Verre), la force du flou et la couleur d’accentuation. Les changements se voient tout de suite ; Annuler les retire. |
 | Sauvegarder | La fréquence des sauvegardes, de toutes les 15 minutes à une fois par jour. Par défaut, toutes les heures. |
 | Sauvegarder quand le disque de sauvegarde est branché | Lance une sauvegarde dès que vous branchez le disque. |
 | Lancer VaultMove avec Windows | Démarre VaultMove dans la zone de notification à l’ouverture de session. |

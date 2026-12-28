@@ -149,10 +149,20 @@ Follows the apple-design skill: controls float above the content, content sits o
 * `app/theme.py`: a `Look` is a mode, a material and an accent (`Config.theme_mode`, `theme_material`, `theme_accent`;
   unknown values fall back to the defaults). `build_tokens()` turns it into the values of one QSS template.
   `accent_tokens()` darkens or lightens any accent until its label and its text reach 4.5:1.
-* `app/material.py` paints what windows are made of. The see-through materials show the desktop picture, blurred and
-  tinted. Mica and Acrylic were tried first: Windows drew flat grey while reporting success, also for a plain window
-  without Qt. Drawing it here also means the picture is known, so `_tint()` can make the tint strong enough for text.
-  Only the desktop shows through, not other windows. Solid is used when Windows' transparency is off or high contrast is on.
+* `app/material.py` paints what windows are made of. Mica and Acrylic were tried first: Windows drew flat grey while
+  reporting success, also for a plain window without Qt.
+  * Frosted and Glass show the windows behind, live. The window is see-through and paints only a tint, strong enough
+    for text over pure black and pure white (`_CLEAR`, `theme.GLASS_TEXT`). `app/blur.py` does the blur with
+    Windows.UI.Composition, called through ctypes. The blur always covers what Qt draws in the same window, so it has
+    a bare window of its own, kept directly behind the real one (`Blur.follow`): moved, resized, hidden and closed
+    with it, and hidden on other virtual desktops.
+  * The blur slider (`Config.theme_blur`, 50 = usual) multiplies the material's own radius. A change of only the
+    blur skips the restyling: `ThemeManager.set_look` calls `material.blur_changed()`.
+  * Soft shows the desktop picture, blurred and tinted. So do Frosted and Glass where the blur can't be made. The
+    picture is known, so `_tint()` makes the tint just strong enough for text.
+  In light mode `_bright()` first lightens each spot in its own colour, so a dark picture doesn't end up grey. The
+  packaged app needs `qjpeg.dll` for this; `--selftest` checks it.
+  Solid is used when Windows' transparency is off or high contrast is on.
 * `app/glassbar.py`: the floating bar. It draws the strip of the page beneath it, blurs that, and paints it inside the
   capsules, so scrolled content shows through. `PageScroll.set_inset` keeps the first card clear of the bar.
 * `app/appearance.py`: Settings → Appearance. It shows choices at once; Cancel restores the previous look.

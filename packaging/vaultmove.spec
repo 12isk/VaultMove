@@ -33,7 +33,8 @@ DROP_FILES = {
     "qt6network.dll", "qt6pdf.dll", "qt6qml.dll", "qt6qmlmodels.dll", "qt6qmlmeta.dll", "qt6qmlworkerscript.dll",
     "qt6quick.dll", "qt6opengl.dll", "qt6svg.dll", "qt6virtualkeyboard.dll", "qt6dbus.dll",
     "qminimal.dll", "qoffscreen.dll", "qdirect2d.dll",
-    "qjpeg.dll", "qgif.dll", "qtiff.dll", "qwebp.dll", "qtga.dll", "qwbmp.dll", "qicns.dll", "qpdf.dll", "qsvg.dll",
+    # qjpeg.dll stays: the see-through materials read the desktop picture, which Windows keeps as a JPEG.
+    "qgif.dll", "qtiff.dll", "qwebp.dll", "qtga.dll", "qwbmp.dll", "qicns.dll", "qpdf.dll", "qsvg.dll",
     "qsvgicon.dll", "qschannelbackend.dll", "qopensslbackend.dll", "qcertonlybackend.dll",
     "qnetworklistmanager.dll", "qtuiotouchplugin.dll", "qmodernwindowsstyle.dll", "qwindowsvistastyle.dll",
 }

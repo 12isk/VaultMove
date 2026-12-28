@@ -138,7 +138,7 @@ def main(out: str):
     theme.apply(app, False)
     w._theme_changed(False)
 
-    rel = update.Release("1.3.0", "v1.3.0", "", "", {})
+    rel = update.Release("1.3.1", "v1.3.1", "", "", {})
     w.banner.show_release(rel)
     shot(w, "update-banner")
     theme.apply(app, True)
